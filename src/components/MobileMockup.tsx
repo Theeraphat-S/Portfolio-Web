@@ -5,7 +5,7 @@ import {
   MessageSquare,
   ShoppingBag,
   ShieldCheck,
-} from "lucide-react";
+} from "./icons/Icons";
 import {
   NcdsScreen,
   PintoScreen,

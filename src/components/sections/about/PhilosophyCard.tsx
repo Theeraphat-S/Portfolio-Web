@@ -1,6 +1,6 @@
 import React from "react";
 import { BilingualStack } from "../../BilingualStack";
-import { Terminal, CheckCircle } from "lucide-react";
+import { Terminal, CheckCircle } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { SpotlightCard } from "../../reactbits/SpotlightCard";
 

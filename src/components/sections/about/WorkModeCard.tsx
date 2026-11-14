@@ -1,5 +1,5 @@
 import React from "react";
-import { Briefcase } from "lucide-react";
+import { Briefcase } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { SpotlightCard } from "../../reactbits/SpotlightCard";
 

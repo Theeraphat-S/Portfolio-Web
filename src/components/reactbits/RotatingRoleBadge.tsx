@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
-import { Terminal } from "lucide-react";
+import { Terminal } from "../icons/Icons";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface RotatingRoleBadgeProps {

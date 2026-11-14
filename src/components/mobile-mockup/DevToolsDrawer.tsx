@@ -10,7 +10,7 @@ import {
   Code2,
   Activity,
   Trash2,
-} from "lucide-react";
+} from "../icons/Icons";
 import { BLoCStreamEvent } from "../../types/stream";
 import { DART_SNIPPETS } from "../../data/dartCodeSnippets";
 import { useLanguage } from "../../context/LanguageContext";

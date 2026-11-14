@@ -13,7 +13,7 @@ import {
   ArrowUpRight,
   MapPin,
   FileText,
-} from "lucide-react";
+} from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { portfolioData, bridgeFor } from "../../../data";
 import { ChapterEyebrow } from "../../ChapterEyebrow";

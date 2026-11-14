@@ -4,7 +4,7 @@ import { BEAT_COMMIT } from "../../lib/motion";
 import { TerminalBoxIcon } from "../icons/Iconsax";
 import { BLoCStreamEvent } from "../../types/stream";
 import { useLanguage } from "../../context/LanguageContext";
-import { Terminal, Code2 } from "lucide-react";
+import { Terminal, Code2 } from "../icons/Icons";
 
 interface LiveEventDockProps {
   latestEvent: BLoCStreamEvent | null;

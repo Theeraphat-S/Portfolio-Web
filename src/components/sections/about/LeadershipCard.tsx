@@ -1,5 +1,5 @@
 import React from "react";
-import { Award } from "lucide-react";
+import { Award } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { SpotlightCard } from "../../reactbits/SpotlightCard";
 

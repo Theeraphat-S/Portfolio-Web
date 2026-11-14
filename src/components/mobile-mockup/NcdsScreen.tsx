@@ -9,7 +9,7 @@ import {
   House,
   ClipboardList,
   History,
-} from "lucide-react";
+} from "../icons/Icons";
 import { useLanguage } from "../../context/LanguageContext";
 import { BLoCStreamEvent } from "../../types/stream";
 import { createStreamEvent } from "../../lib/streamUtils";

@@ -1,5 +1,5 @@
 import React from "react";
-import { Github } from "lucide-react";
+import { Github } from "../../../icons/Icons";
 import { useLanguage } from "../../../../context/LanguageContext";
 import { ProjectItem } from "../../../../types";
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { m, useTransform } from "motion/react";
-import { FileText, Languages, Mail, Menu, X } from "lucide-react";
+import { FileText, Languages, Mail, Menu, X } from "./icons/Icons";
 import { useLanguage } from "../context/LanguageContext";
 import { useStoryScroll } from "../context/useStoryScroll";
 import { CHAPTER_OFFSET, scrollToElement } from "../lib/lenis";

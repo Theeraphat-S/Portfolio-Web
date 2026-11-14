@@ -9,7 +9,7 @@ import React, {
 import { m, useReducedMotion } from "motion/react";
 import { BEAT_COMMIT, FADE_UP, IN_VIEW } from "../../../lib/motion";
 import { scrollToElement } from "../../../lib/lenis";
-import { ArrowUpRight, Terminal } from "lucide-react";
+import { ArrowUpRight, Terminal } from "../../icons/Icons";
 import { getMetricValue } from "../../../lib/utils";
 import { useLanguage } from "../../../context/LanguageContext";
 import { ProjectItem, StoryBeat } from "../../../types";

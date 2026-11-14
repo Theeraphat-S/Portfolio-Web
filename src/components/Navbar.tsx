@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { m, AnimatePresence } from "motion/react";
-import { ArrowDown, Menu, X } from "lucide-react";
+import { ArrowDown, Menu, X } from "./icons/Icons";
 import { useLanguage } from "../context";
 import { scrollToTop, scrollToElement } from "../lib/lenis";
 

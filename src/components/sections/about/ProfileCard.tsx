@@ -1,6 +1,6 @@
 import React from "react";
 import { BilingualStack } from "../../BilingualStack";
-import { Code2, MapPin } from "lucide-react";
+import { Code2, MapPin } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { PersonalInfo } from "../../../types";
 

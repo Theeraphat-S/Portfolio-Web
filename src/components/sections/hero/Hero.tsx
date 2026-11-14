@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { FADE_UP, STAGGER } from "../../../lib/motion";
-import { ArrowUpRight, FileText, ArrowDown, MapPin } from "lucide-react";
+import { ArrowUpRight, FileText, ArrowDown, MapPin } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { CHAPTER_OFFSET, scrollToElement } from "../../../lib/lenis";
 import { personalData, portfolioData } from "../../../data";

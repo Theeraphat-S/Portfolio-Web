@@ -11,7 +11,7 @@ import {
   GraduationCap,
   Presentation,
   Sparkles,
-} from "lucide-react";
+} from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { portfolioData, bridgeFor } from "../../../data";
 import { ExperienceItem } from "../../../types";

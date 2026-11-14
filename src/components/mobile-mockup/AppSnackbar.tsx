@@ -1,7 +1,7 @@
 import React from "react";
 import { m, AnimatePresence } from "motion/react";
 import { TRANSITION_BASE } from "../../lib/motion";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "../icons/Icons";
 
 /**
  * Material snackbar for the device demos, anchored above the element that

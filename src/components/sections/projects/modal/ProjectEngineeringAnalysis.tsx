@@ -1,5 +1,11 @@
 import React from "react";
-import { AlertCircle, Cpu, Scale, Search, TrendingUp } from "lucide-react";
+import {
+  AlertCircle,
+  Cpu,
+  Scale,
+  Search,
+  TrendingUp,
+} from "../../../icons/Icons";
 import { useLanguage } from "../../../../context/LanguageContext";
 import { ProjectItem } from "../../../../types";
 

@@ -8,7 +8,7 @@ import {
   Flame,
   ShoppingBag,
   Cpu,
-} from "lucide-react";
+} from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { ProjectItem } from "../../../types";
 import { SpotlightCard } from "../../reactbits/SpotlightCard";

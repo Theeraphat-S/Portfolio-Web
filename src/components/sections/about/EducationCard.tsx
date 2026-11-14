@@ -1,6 +1,6 @@
 import React from "react";
 import { BilingualStack } from "../../BilingualStack";
-import { GraduationCap, MapPin } from "lucide-react";
+import { GraduationCap, MapPin } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { PersonalInfo } from "../../../types";
 import { SpotlightCard } from "../../reactbits/SpotlightCard";

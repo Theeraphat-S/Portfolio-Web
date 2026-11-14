@@ -23,8 +23,8 @@ import {
   Salad,
   CupSoda,
   IceCreamCone,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "../icons/Icons";
 import { useLanguage } from "../../context/LanguageContext";
 import { BLoCStreamEvent } from "../../types/stream";
 import { createStreamEvent } from "../../lib/streamUtils";
@@ -48,25 +48,27 @@ interface PintoScreenProps {
 const PINTO_GREEN = "#23b14d";
 
 // Illustrative dish tiles: menu items carry a visual key, not photos.
-const MENU_VISUAL: Record<PintoMenuVisual, { icon: LucideIcon; tile: string }> =
-  {
-    noodles: {
-      icon: Soup,
-      tile: "bg-pinto-tile-noodles text-pinto-tile-noodles-ink",
-    },
-    salad: {
-      icon: Salad,
-      tile: "bg-pinto-tile-salad text-pinto-tile-salad-ink",
-    },
-    drink: {
-      icon: CupSoda,
-      tile: "bg-pinto-tile-drink text-pinto-tile-drink-ink",
-    },
-    dessert: {
-      icon: IceCreamCone,
-      tile: "bg-pinto-tile-dessert text-pinto-tile-dessert-ink",
-    },
-  };
+const MENU_VISUAL: Record<
+  PintoMenuVisual,
+  { icon: IconComponent; tile: string }
+> = {
+  noodles: {
+    icon: Soup,
+    tile: "bg-pinto-tile-noodles text-pinto-tile-noodles-ink",
+  },
+  salad: {
+    icon: Salad,
+    tile: "bg-pinto-tile-salad text-pinto-tile-salad-ink",
+  },
+  drink: {
+    icon: CupSoda,
+    tile: "bg-pinto-tile-drink text-pinto-tile-drink-ink",
+  },
+  dessert: {
+    icon: IceCreamCone,
+    tile: "bg-pinto-tile-dessert text-pinto-tile-dessert-ink",
+  },
+};
 
 const { menu } = pintoDemo;
 const menuPrice = new Map(menu.items.map((item) => [item.id, item.price]));
@@ -615,7 +617,7 @@ export const PintoScreen: React.FC<PintoScreenProps> = ({
 };
 
 const NavIcon: React.FC<{
-  icon: LucideIcon;
+  icon: IconComponent;
   label: string;
   active?: boolean;
   onClick?: () => void;

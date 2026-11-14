@@ -35,7 +35,7 @@ npm run build
 - [`AGENTS.md`](AGENTS.md) — rules for working on the code
 - [`PRODUCT.md`](PRODUCT.md) · [`DESIGN.md`](DESIGN.md) — audience, claims, palette and motion
 
-Built with React 19, TypeScript, Vite, Tailwind CSS v4 and Motion.
+Built with React 19, TypeScript, Vite, Tailwind CSS v4 and Motion. Icons come from the IconMCP library (`src/components/icons/`).
 
 ## Contact
 

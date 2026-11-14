@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles, CheckCircle2, Layers } from "lucide-react";
+import { Sparkles, CheckCircle2, Layers } from "../../../icons/Icons";
 import { useLanguage } from "../../../../context/LanguageContext";
 import { ProjectItem } from "../../../../types";
 

@@ -28,7 +28,7 @@ Single-context repository layout using [`CONTEXT.md`](file:///c:/Work/portfolio-
 - **Styling**: Tailwind CSS v4, CSS Variables, JetBrains Mono & Outfit / IBM Plex Sans Thai
 - **Animation & Motion**: Motion (for React) with spring physics and reduced motion fallbacks
 - **Smooth Scroll**: Lenis 1.1+ integrated via custom provider (`src/lib/lenis.ts`)
-- **Icons**: Lucide React & custom Iconsax component sets
+- **Icons**: IconMCP set in `src/components/icons/Icons.tsx` (outline, 16-unit grid; names match the old lucide ones) & custom Iconsax component sets
 
 ---
 

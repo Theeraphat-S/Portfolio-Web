@@ -1,5 +1,5 @@
 import React from "react";
-import { Cpu, Database, GitBranch, Layers, Zap } from "lucide-react";
+import { Cpu, Database, GitBranch, Layers, Zap } from "../icons/Icons";
 import { type ScreenKey, SCREEN_BLUEPRINT_MAP } from "./types";
 
 interface BlueprintScreenProps {

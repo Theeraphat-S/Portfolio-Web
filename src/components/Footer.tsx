@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Github, Mail } from "lucide-react";
+import { ArrowUp, Github, Mail } from "./icons/Icons";
 import { useLanguage } from "../context/LanguageContext";
 import { portfolioData } from "../data/portfolioData";
 import { footerLabels } from "../data/uiLabels";
