@@ -34,6 +34,8 @@ export interface FrameInput {
   earth: boolean;
   /** Share of the stars drawn (1, or 0.5 when degraded). */
   starShare: number;
+  /** Lifts faint stars on small screens; no star passes 50% opacity. */
+  starBoost: number;
   /** Model-space pin position, or null for none. */
   pin: Vec3 | null;
   pinAlpha: number;
@@ -48,6 +50,7 @@ uniform mat4 uModel;
 uniform vec3 uEye;
 uniform float uDpr;
 uniform mediump float uPin;
+uniform float uBoost;
 varying float vAlpha;
 void main() {
   vec4 world = uModel * vec4(aPos, 1.0);
@@ -57,7 +60,7 @@ void main() {
     vec3 n = world.xyz;
     face = smoothstep(0.0, 0.12, (dot(n, uEye) - 1.0) / length(uEye - n));
   }
-  vAlpha = aAlpha * face;
+  vAlpha = (uPin > 0.5 ? aAlpha : min(aAlpha * uBoost, 0.5)) * face;
   gl_Position = clip.w > 0.05 ? clip : vec4(2.0, 2.0, 2.0, 1.0);
   gl_PointSize = aSize * uDpr;
 }`;
@@ -291,6 +294,7 @@ export function createRenderer(
       gl.uniform3fv(points.u("uEye"), camera.eye);
       gl.uniform1f(points.u("uDpr"), dpr);
       gl.uniform1f(points.u("uPin"), 0);
+      gl.uniform1f(points.u("uBoost"), input.starBoost);
       gl.uniform3fv(points.u("uColor"), palette.ink);
       gl.uniform1f(points.u("uAlpha"), input.starAlpha);
       const pos = points.a("aPos");

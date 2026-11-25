@@ -242,6 +242,15 @@ Surfaces rely on glassmorphism and edge reflection rather than deep opaque drop-
 - **Per-chapter lift:** Intro stays on the void; Approach lifts to 45%; Selected work 20%; Capabilities 50%; Experience 22%; Contact 75%. Each value holds through its chapter and blends across the boundary (±0.2 chapter).
 - **Restraint:** The lift tops out near `surface` (`#0f192c`), a tone step inside one neutral. Reduced motion holds the intro value.
 
+### Orbital Backdrop (`OrbitalBackdrop`)
+
+- **Layer:** A fixed WebGL canvas above Atmosphere and the grid, below the content: seeded `ink` stars and a hairline Earth (graticule in `line`, Natural Earth 110m coastline in `muted`, body filled with `void`). Backdrop only; no card, type or copy changes with it.
+- **Limb:** One crisp line, about 1.2px, grading from `line` to `primary` on the lit side. No halo, no blur. It catches `signal` only while Earth comes into view, and fades back within about 200ms.
+- **Stars:** 1–1.75px, never above 50% opacity, most under 25%. No blue or cyan stars. Below LG the faint ones are lifted (still capped at 50%) because a portrait phone sees a narrow slice of the sky.
+- **Story:** One orbital pass on **Story Position**: the limb at the Hero's lower right, faint stars from Approach to Experience, and Earth back on the right in Contact with the Chiang Mai pin and one mono data label (`CNX · 18.79°N 98.99°E`, `muted`, LG+ only). Intensity per chapter: Intro 100%, Approach 50%, Selected work 15%, Capabilities 35%, Experience 30%, Contact 100%, blended ±0.2 chapter like Atmosphere.
+- **Motion:** Still when the page is still; it renders only on scroll, resize and its one entrance (stars fade in, the limb draws in, on `--dur-slow`). Reduced motion holds one frame at the opening pose at 35% intensity.
+- **Degrade ladder:** Below LG, stars only and no coastline download. Save-Data never loads it. No WebGL or a lost context leaves no canvas. Scroll frames averaging over 20ms step down to half the stars at DPR 1, then freeze. DPR is capped at 2. The `ORBITAL_BACKDROP_ENABLED` flag turns it off.
+
 ### Chapter Bridge (`ChapterBridge`)
 
 - **Role:** The lead line under each chapter heading after the intro, written to pick up from the chapter before it (copy in `src/data/chapters.ts`).
@@ -286,7 +295,7 @@ Surfaces rely on glassmorphism and edge reflection rather than deep opaque drop-
 
 - **Tokens:** One curve, `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`, `EASE_OUT_EXPO` in JS). Three durations: `--dur-fast` 160ms (hover, press, feedback), `--dur-base` 250ms (screen swaps, snackbars, routine state), `--dur-slow` 500ms (section entrances). Tailwind's bare `transition` utilities default to 160ms on the same curve; longer ones use `duration-(--dur-base)` / `duration-(--dur-slow)`. Exits run faster than entrances (`EXIT_FADE`).
 - **Entrances:** Every section uses `FADE_UP` with `IN_VIEW` (`once`, `-60px`), and the hero's load sequence uses `STAGGER` around it. `FADE_UP` starts at 20% opacity and 18px down, so a fast jump never lands on a blank chapter. No scroll-linked entrances.
-- **Scroll layers, in order of voice:** the case-study runway (beat scrub, beat commit) leads; Atmosphere (chapter light) and ChapterBridge (word lighting) stay quiet underneath; progress belongs to one family: the story rail at 2XL+, the chapter pill and the 1px top bar below it. Nothing else moves with the scroll.
+- **Scroll layers, in order of voice:** the case-study runway (beat scrub, beat commit) leads; Atmosphere (chapter light), the Orbital Backdrop (camera on the story) and ChapterBridge (word lighting) stay quiet underneath; progress belongs to one family: the story rail at 2XL+, the chapter pill and the 1px top bar below it. Nothing else moves with the scroll.
 - **Hover and press:** Buttons lift 1px on hover and settle with `scale(0.98)` when pressed (`.btn-editorial`, `btn-lift` for custom pills, `btn-press` for toggles that do not lift). Arrow icons nudge only on link CTAs. Cards change their border only. Other controls dim to 80% while pressed.
 - **Reduced motion:** No travel, no pinning, no beat commit, no scrub; states change instantly and meaningful colour/opacity changes remain.
 

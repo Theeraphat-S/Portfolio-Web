@@ -21,6 +21,10 @@ The horizontal line in the viewport where content counts as being read: 40% down
 Fixed backdrop behind the page (`Atmosphere.tsx`): a neutral lift from `void` toward the `surface` tone, one value per chapter, blended across chapter boundaries by **Story Position**. Opacity only, no colored light; reduced motion holds the intro value.
 _Avoid_: Animating gradients or colours directly, per-chapter accent hues outside the palette.
 
+**Orbital Backdrop**:
+Fixed WebGL layer above the **Chapter Atmosphere** (`src/components/orbital/`): seeded stars and a hairline Earth whose camera follows **Story Position** through one orbital pass, ending on a Chiang Mai pin in Contact. Hand-written WebGL, lazy-loaded after load; it steps down or stays away on small screens, reduced motion, Save-Data, missing WebGL and slow frames (ADR 0008).
+_Avoid_: "Space theme" (the reverted, switchable photo theme), glow or halo around Earth, a visitor theme switch.
+
 **Chapter Bridge**:
 The lead line under a chapter heading (`ChapterBridge.tsx`, copy in `src/data/chapters.ts`) that picks up from the chapter before it, lit word by word as it scrolls in. Thai is segmented with `Intl.Segmenter`. A chapter jump always lands on a fully lit bridge.
 _Avoid_: Extra transition bands between chapters, which add page length.

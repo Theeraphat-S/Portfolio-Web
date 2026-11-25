@@ -12,14 +12,23 @@ const LARGE = "(min-width: 64rem)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const COASTLINE_URL = "/orbital/coastline-110m.bin";
 const STARS = 2400;
-/** Below lg: stars only, and fewer of them. */
-const SMALL_STAR_SHARE = 0.6;
+/**
+ * Below lg: stars only. A portrait phone sees a narrow slice of the sky,
+ * so it keeps every star and lifts the faint ones.
+ */
+const SMALL_STAR_SHARE = 1;
+const SMALL_STAR_BOOST = 2;
 /** Frames slower than this while scrolling step the scene down. */
 const SLOW_FRAME_MS = 20;
 const SAMPLE_FRAMES = 30;
 const ENTRANCE_MS = 500; // --dur-slow
 const LIMB_DELAY_MS = 150;
 const FLASH_HALF_LIFE_MS = 180;
+/**
+ * Reduced motion keeps one still frame for the whole page, so it sits
+ * behind every chapter; it stays at a middle-chapter level.
+ */
+const STILL_INTENSITY = 0.35;
 
 const FALLBACK: Record<keyof Palette, string> = {
   ink: "#f3f6fc",
@@ -165,7 +174,7 @@ const OrbitalScene: React.FC = () => {
 
       const p = still ? 0 : level >= 2 ? frozenAt : position.get();
       const pose = poseAt(p);
-      const intensity = intensityAt(p);
+      const intensity = still ? STILL_INTENSITY : intensityAt(p);
       const earth = large.matches && pose.earth > 0;
 
       // Cyan catches the lit limb only while Earth comes into view.
@@ -190,6 +199,7 @@ const OrbitalScene: React.FC = () => {
         earth,
         starShare:
           (large.matches ? 1 : SMALL_STAR_SHARE) * (level >= 1 ? 0.5 : 1),
+        starBoost: large.matches ? 1 : SMALL_STAR_BOOST,
         pin: contact > 0 ? PIN : null,
         pinAlpha: contact * intensity * limbIn,
       });
