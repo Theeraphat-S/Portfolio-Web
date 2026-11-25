@@ -3,6 +3,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { StoryScrollProvider } from "./context/StoryScrollContext";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { Atmosphere } from "./components/Atmosphere";
+import { OrbitalBackdrop } from "./components/orbital/OrbitalBackdrop";
 import { ScrollProgressBar } from "./components/ScrollProgressBar";
 import { StoryProgress } from "./components/StoryProgress";
 import {
@@ -38,6 +39,9 @@ export const App: React.FC = () => {
 
             {/* Ultra-subtle Technical Grid Background Layer */}
             <div className="fixed inset-0 pointer-events-none technical-grid-bg opacity-12 z-0" />
+
+            {/* Stars and a hairline Earth; loads after first paint */}
+            <OrbitalBackdrop />
 
             <StoryProgress />
 

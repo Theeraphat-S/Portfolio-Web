@@ -134,6 +134,17 @@ export interface PersonalInfo {
   heroLocationEn: string;
   education: EducationInfo;
   reference?: ReferenceInfo;
+  /** City-level point the Orbital Backdrop pins on Earth; never the address. */
+  homeCity: HomeCity;
+}
+
+export interface HomeCity {
+  /** Airport-style code shown on the pin label, e.g. "CNX". */
+  code: string;
+  /** Degrees north. */
+  lat: number;
+  /** Degrees east. */
+  lon: number;
 }
 
 /** A headline split so one phrase can carry the accent colour. */

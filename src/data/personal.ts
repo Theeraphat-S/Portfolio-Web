@@ -27,6 +27,7 @@ export const personalData: PersonalInfo = {
   heroLocationTh: "เชียงใหม่ ประเทศไทย ยินดีทำงาน Onsite / Hybrid / Remote",
   heroLocationEn:
     "Chiang Mai, Thailand, open to Onsite, Hybrid, or Remote roles",
+  homeCity: { code: "CNX", lat: 18.79, lon: 98.99 },
   education: {
     degreeTh: "ปริญญาตรี สาขาเทคโนโลยีสารสนเทศ (วท.บ.)",
     degreeEn: "B.Sc. in Information Technology, Faculty of Science",
