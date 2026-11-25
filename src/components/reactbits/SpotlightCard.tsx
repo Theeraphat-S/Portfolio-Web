@@ -20,21 +20,26 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   const divRef = useRef<HTMLDivElement>(null);
   const rectRef = useRef<DOMRect | null>(null);
 
-  const setOpacity = useCallback((val: string) => {
+  // Hover and focus light the card the same way; the rect is cached on
+  // entry so mouse moves do not force a layout read each time.
+  const show = useCallback(() => {
     if (divRef.current) {
-      divRef.current.style.setProperty("--spotlight-opacity", val);
+      rectRef.current = divRef.current.getBoundingClientRect();
+      divRef.current.style.setProperty("--spotlight-opacity", "1");
     }
+  }, []);
+
+  const hide = useCallback(() => {
+    rectRef.current = null;
+    divRef.current?.style.setProperty("--spotlight-opacity", "0");
   }, []);
 
   const handleMouseEnter = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (divRef.current) {
-        rectRef.current = divRef.current.getBoundingClientRect();
-      }
-      setOpacity("1");
+      show();
       onMouseEnter?.(e);
     },
-    [onMouseEnter, setOpacity],
+    [onMouseEnter, show],
   );
 
   const handleMouseMove = useCallback(
@@ -60,31 +65,26 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 
   const handleMouseLeave = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      rectRef.current = null;
-      setOpacity("0");
+      hide();
       onMouseLeave?.(e);
     },
-    [onMouseLeave, setOpacity],
+    [onMouseLeave, hide],
   );
 
   const handleFocus = useCallback(
     (e: React.FocusEvent<HTMLDivElement>) => {
-      if (divRef.current) {
-        rectRef.current = divRef.current.getBoundingClientRect();
-      }
-      setOpacity("1");
+      show();
       onFocus?.(e);
     },
-    [onFocus, setOpacity],
+    [onFocus, show],
   );
 
   const handleBlur = useCallback(
     (e: React.FocusEvent<HTMLDivElement>) => {
-      rectRef.current = null;
-      setOpacity("0");
+      hide();
       onBlur?.(e);
     },
-    [onBlur, setOpacity],
+    [onBlur, hide],
   );
 
   return (

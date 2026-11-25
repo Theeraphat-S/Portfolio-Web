@@ -5,6 +5,7 @@ import { personalData } from "../../data";
 import { EASE_OUT_EXPO } from "../../lib/motion";
 import { cameraFor, facing, intensityAt, poseAt, transform } from "./camera";
 import { decodeCoastline, lonLatToVec } from "./geometry";
+import type { Vec3 } from "./geometry";
 import { createRenderer } from "./renderer";
 import type { Palette, Renderer, Rgb } from "./renderer";
 
@@ -16,7 +17,6 @@ const STARS = 2400;
  * Below lg: stars only. A portrait phone sees a narrow slice of the sky,
  * so it keeps every star and lifts the faint ones.
  */
-const SMALL_STAR_SHARE = 1;
 const SMALL_STAR_BOOST = 2;
 /** Frames slower than this while scrolling step the scene down. */
 const SLOW_FRAME_MS = 20;
@@ -56,10 +56,12 @@ function readPalette(): Palette {
   };
 }
 
+const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
+
 /** The motion token's cubic-bezier, solved for y at progress x. */
 function easeOut(x: number): number {
   const [x1, y1, x2, y2] = EASE_OUT_EXPO;
-  const t0 = Math.min(Math.max(x, 0), 1);
+  const t0 = clamp01(x);
   let t = t0;
   for (let i = 0; i < 8; i++) {
     const cx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t * t * x2 + t ** 3;
@@ -68,7 +70,7 @@ function easeOut(x: number): number {
       6 * (1 - t) * t * (x2 - x1) +
       3 * t * t * (1 - x2);
     if (Math.abs(dx) < 1e-6) break;
-    t = Math.min(Math.max(t - (cx - t0) / dx, 0), 1);
+    t = clamp01(t - (cx - t0) / dx);
   }
   return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3;
 }
@@ -188,7 +190,7 @@ const OrbitalScene: React.FC = () => {
       lastEarth = pose.earth;
 
       // The pin and its label belong to Contact.
-      const contact = Math.min(Math.max((p - 4.8) / 0.5, 0), 1);
+      const contact = clamp01((p - 4.8) / 0.5);
       const camera = cameraFor(pose, width / height);
       renderer.render({
         camera,
@@ -197,8 +199,7 @@ const OrbitalScene: React.FC = () => {
         limbDraw: limbIn,
         flash,
         earth,
-        starShare:
-          (large.matches ? 1 : SMALL_STAR_SHARE) * (level >= 1 ? 0.5 : 1),
+        starShare: level >= 1 ? 0.5 : 1,
         starBoost: large.matches ? 1 : SMALL_STAR_BOOST,
         pin: contact > 0 ? PIN : null,
         pinAlpha: contact * intensity * limbIn,
@@ -207,15 +208,14 @@ const OrbitalScene: React.FC = () => {
       // The data label rides beside the pin.
       let labelOpacity = 0;
       if (earth && contact > 0) {
-        const world = transform(camera.model, PIN);
-        const face = facing([world[0], world[1], world[2]], camera.eye);
-        const clip = transform(camera.viewProjection, [
-          world[0],
-          world[1],
-          world[2],
-        ]);
+        const [wx, wy, wz] = transform(camera.model, PIN);
+        const world: Vec3 = [wx, wy, wz];
+        const clip = transform(camera.viewProjection, world);
         labelOpacity =
-          Math.min(Math.max(face / 0.12, 0), 1) * contact * intensity * limbIn;
+          clamp01(facing(world, camera.eye) / 0.12) *
+          contact *
+          intensity *
+          limbIn;
         if (clip[3] > 0.05 && labelOpacity > 0) {
           const x = (clip[0] / clip[3] / 2 + 0.5) * width;
           const y = (0.5 - clip[1] / clip[3] / 2) * height;

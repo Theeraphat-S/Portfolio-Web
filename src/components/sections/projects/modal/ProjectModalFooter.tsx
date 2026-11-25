@@ -17,20 +17,16 @@ export const ProjectModalFooter: React.FC<ProjectModalFooterProps> = ({
   return (
     <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4 shrink-0">
       <div className="text-xs text-zinc-400">
-        {project.repositoryNoticeEn ? (
-          <span>
-            {lang === "th"
+        <span>
+          {project.repositoryNoticeEn
+            ? lang === "th"
               ? project.repositoryNoticeTh
-              : project.repositoryNoticeEn}
-          </span>
-        ) : (
-          <span>
-            {t(
-              "ผลงานและบทบาทของธีรภัทร",
-              "Project contributions by Theeraphat",
-            )}
-          </span>
-        )}
+              : project.repositoryNoticeEn
+            : t(
+                "ผลงานและบทบาทของธีรภัทร",
+                "Project contributions by Theeraphat",
+              )}
+        </span>
       </div>
 
       <div className="flex items-center gap-3">

@@ -11,15 +11,23 @@ import {
   GraduationCap,
   Presentation,
   Sparkles,
+  type IconComponent,
 } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { portfolioData, bridgeFor } from "../../../data";
-import { ExperienceItem } from "../../../types";
+import type { ExperienceType } from "../../../types";
 import { ChapterEyebrow } from "../../ChapterEyebrow";
 import { telHref } from "../../../lib/utils";
 
+const CATEGORY_ICON: Record<ExperienceType, IconComponent> = {
+  internship: Briefcase,
+  ta: GraduationCap,
+  academic: GraduationCap,
+  speaker: Presentation,
+};
+
 export const ExperienceTimeline: React.FC = () => {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const { experiences, personal } = portfolioData;
   const shouldReduceMotion = useReducedMotion();
 
@@ -34,24 +42,6 @@ export const ExperienceTimeline: React.FC = () => {
     damping: 26,
     restDelta: 0.001,
   });
-
-  const getCategoryIcon = (type: string, isActive: boolean) => {
-    const iconClass = `w-3.5 h-3.5 ${
-      isActive ? "text-primary" : "text-zinc-400 group-hover:text-signal"
-    } transition-colors`;
-
-    switch (type) {
-      case "internship":
-        return <Briefcase className={iconClass} />;
-      case "ta":
-      case "academic":
-        return <GraduationCap className={iconClass} />;
-      case "speaker":
-        return <Presentation className={iconClass} />;
-      default:
-        return <Briefcase className={iconClass} />;
-    }
-  };
 
   return (
     <section
@@ -111,8 +101,12 @@ export const ExperienceTimeline: React.FC = () => {
         />
 
         <div className="space-y-10 md:space-y-16">
-          {experiences.map((exp: ExperienceItem, idx: number) => {
+          {experiences.map((exp, idx) => {
             const isActive = idx === 0;
+            const CategoryIcon = CATEGORY_ICON[exp.type];
+            const tickTone = isActive
+              ? "bg-primary"
+              : "bg-zinc-500 group-hover:bg-zinc-300";
 
             const yearTh = exp.yearTh || exp.year;
             const yearEn = exp.yearEn || exp.year;
@@ -148,13 +142,13 @@ export const ExperienceTimeline: React.FC = () => {
                     {/* Quiet Status Badge */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono   whitespace-nowrap ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono whitespace-nowrap ${
                           isActive
                             ? "bg-primary/10 text-primary border border-primary/25"
                             : "bg-white/[0.03] text-zinc-400 border border-line"
                         }`}
                       >
-                        {lang === "th" ? exp.badgeTh : exp.badgeEn}
+                        {t(exp.badgeTh, exp.badgeEn)}
                       </span>
                     </div>
 
@@ -179,11 +173,17 @@ export const ExperienceTimeline: React.FC = () => {
                     aria-hidden="true"
                     className={`absolute left-4 md:left-[24%] -translate-x-1/2 top-1.5 md:top-1 z-10 w-7 h-7 rounded-full bg-void flex items-center justify-center transition-colors duration-(--dur-base) ${
                       isActive
-                        ? "border border-primary/60 "
+                        ? "border border-primary/60"
                         : "border border-white/10 group-hover:border-signal/40"
                     }`}
                   >
-                    {getCategoryIcon(exp.type, isActive)}
+                    <CategoryIcon
+                      className={`w-3.5 h-3.5 ${
+                        isActive
+                          ? "text-primary"
+                          : "text-zinc-400 group-hover:text-signal"
+                      } transition-colors`}
+                    />
                   </div>
 
                   {/* Right Column: Experience Core Content (~76% Desktop)
@@ -192,8 +192,7 @@ export const ExperienceTimeline: React.FC = () => {
                       2. Company
                       3. Engineering Impact
                       4. Description
-                      5. Period / Context
-                      6. Tech Stack
+                      5. Tech Stack
                   */}
                   <div className="md:w-[76%] pl-12 md:pl-10 flex-1 space-y-4">
                     {/* 1. Role & 2. Company */}
@@ -227,9 +226,10 @@ export const ExperienceTimeline: React.FC = () => {
                             } transition-colors`}
                           />
                           <span>
-                            {lang === "th"
-                              ? "ผลงานสำคัญและผลกระทบเชิงวิศวกรรม"
-                              : "Key contributions & impact"}
+                            {t(
+                              "ผลงานสำคัญและผลกระทบเชิงวิศวกรรม",
+                              "Key contributions & impact",
+                            )}
                           </span>
                         </span>
                         <div className="h-px flex-1 bg-white/[0.06] max-w-[120px]" />
@@ -244,17 +244,11 @@ export const ExperienceTimeline: React.FC = () => {
                               >
                                 <span
                                   aria-hidden="true"
-                                  className={`mt-2 sm:mt-2.5 h-px w-3 ${
-                                    isActive
-                                      ? "bg-primary"
-                                      : "bg-zinc-500 group-hover:bg-zinc-300"
-                                  } transition-colors`}
+                                  className={`mt-2 sm:mt-2.5 h-px w-3 ${tickTone} transition-colors`}
                                 />
                                 <div>
                                   <span className="text-xs sm:text-sm font-mono font-semibold text-white/95">
-                                    {lang === "th"
-                                      ? contrib.labelTh
-                                      : contrib.labelEn}
+                                    {t(contrib.labelTh, contrib.labelEn)}
                                   </span>
                                   <BilingualStack
                                     className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal mt-0.5"
@@ -271,11 +265,7 @@ export const ExperienceTimeline: React.FC = () => {
                               >
                                 <span
                                   aria-hidden="true"
-                                  className={`mt-[0.6rem] sm:mt-[0.7rem] h-px w-3 ${
-                                    isActive
-                                      ? "bg-primary"
-                                      : "bg-zinc-500 group-hover:bg-zinc-300"
-                                  } transition-colors`}
+                                  className={`mt-[0.6rem] sm:mt-[0.7rem] h-px w-3 ${tickTone} transition-colors`}
                                 />
                                 <BilingualStack
                                   className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal"
@@ -294,7 +284,7 @@ export const ExperienceTimeline: React.FC = () => {
                       en={exp.descriptionEn}
                     />
 
-                    {/* 6. Minimal Technical Stack Inline Row */}
+                    {/* 5. Minimal Technical Stack Inline Row */}
                     <div className="pt-2 border-t border-white/[0.04]">
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-zinc-400">
                         <span className="text-xs font-semibold text-zinc-400 mr-0.5">

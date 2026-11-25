@@ -6,8 +6,12 @@ import { footerLabels } from "../data/uiLabels";
 import { scrollToTop } from "../lib/lenis";
 import { BilingualStack } from "./BilingualStack";
 
+const ICON_LINK =
+  "inline-flex items-center justify-center size-11 rounded-full bg-white/[0.03] text-zinc-400 hover:text-signal hover:bg-signal/10 hover:border-signal/30 transition-colors border border-line";
+
 export const Footer: React.FC = () => {
   const { t } = useLanguage();
+  const { personal } = portfolioData;
   const year = new Date().getFullYear();
 
   return (
@@ -22,20 +26,20 @@ export const Footer: React.FC = () => {
             className="font-mono font-semibold text-white tracking-tight min-w-[170px]"
             th={
               <>
-                &copy; {year} {portfolioData.personal.nameTh}
+                &copy; {year} {personal.nameTh}
               </>
             }
             en={
               <>
-                &copy; {year} {portfolioData.personal.nameEn}
+                &copy; {year} {personal.nameEn}
               </>
             }
           />
           <BilingualStack
             as="span"
             className="font-mono text-xs text-zinc-400 min-w-[180px]"
-            th={portfolioData.personal.locationTh}
-            en={portfolioData.personal.locationEn}
+            th={personal.locationTh}
+            en={personal.locationEn}
           />
         </div>
 
@@ -50,20 +54,20 @@ export const Footer: React.FC = () => {
         {/* Right: Social Links & Back to Top */}
         <div className="flex items-center gap-3">
           <a
-            href={portfolioData.personal.github}
+            href={personal.github}
             target="_blank"
             rel="noopener noreferrer"
             data-cursor-text="GITHUB"
-            className="inline-flex items-center justify-center size-11 rounded-full bg-white/[0.03] text-zinc-400 hover:text-signal hover:bg-signal/10 hover:border-signal/30 transition-colors border border-line"
+            className={ICON_LINK}
             aria-label={t(footerLabels.github.th, footerLabels.github.en)}
           >
             <Github className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
           <a
-            href={`mailto:${portfolioData.personal.email}`}
+            href={`mailto:${personal.email}`}
             data-cursor-text="EMAIL"
-            className="inline-flex items-center justify-center size-11 rounded-full bg-white/[0.03] text-zinc-400 hover:text-signal hover:bg-signal/10 hover:border-signal/30 transition-colors border border-line"
+            className={ICON_LINK}
             aria-label={t(footerLabels.email.th, footerLabels.email.en)}
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />

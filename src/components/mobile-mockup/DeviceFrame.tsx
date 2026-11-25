@@ -48,13 +48,10 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
   return (
     <div className="relative w-full max-w-[318px] mx-auto">
       {/* Hardware keys sit on the right edge, like a Pixel. */}
+      <span aria-hidden="true" className={`${HARDWARE_KEY} top-[19%] h-[9%]`} />
       <span
         aria-hidden="true"
-        className="absolute -right-[3px] top-[19%] h-[9%] w-[3px] rounded-r-sm bg-gradient-to-b from-device-key via-device-key-hi to-device-key"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute -right-[3px] top-[32%] h-[15%] w-[3px] rounded-r-sm bg-gradient-to-b from-device-key via-device-key-hi to-device-key"
+        className={`${HARDWARE_KEY} top-[32%] h-[15%]`}
       />
 
       {/* Aluminium band, then the black glass bezel. */}
@@ -65,7 +62,7 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
           <m.span
             key={`edge-${signal.key}`}
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-px rounded-[47px] ring-1 ring-signal/70 "
+            className="pointer-events-none absolute -inset-px rounded-[47px] ring-1 ring-signal/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 0] }}
             transition={{ ...BEAT_COMMIT, times: [0, 0.3, 1] }}
@@ -120,13 +117,9 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
             >
               <span className="font-sans">9:41</span>
               <span className="flex items-center gap-1">
-                <SignalGlyph color="currentColor" />
-                {offline ? (
-                  <WifiOffGlyph color="currentColor" />
-                ) : (
-                  <WifiGlyph color="currentColor" />
-                )}
-                <BatteryGlyph color="currentColor" />
+                <SignalGlyph />
+                {offline ? <WifiOffGlyph /> : <WifiGlyph />}
+                <BatteryGlyph />
               </span>
             </div>
 
@@ -160,40 +153,47 @@ export const SAFE_TOP = "pt-8";
 /** Bottom padding that clears the gesture pill. */
 export const SAFE_BOTTOM = "pb-4";
 
-const SignalGlyph: React.FC<{ color: string }> = ({ color }) => (
+const HARDWARE_KEY =
+  "absolute -right-[3px] w-[3px] rounded-r-sm bg-gradient-to-b from-device-key via-device-key-hi to-device-key";
+
+// Status-bar glyphs paint in currentColor, the status bar's ink.
+const SignalGlyph: React.FC = () => (
   <svg width="13" height="10" viewBox="0 0 13 10" aria-hidden="true">
-    <path d="M12 0.5 L12 9.5 L1 9.5 Z" fill={color} />
+    <path d="M12 0.5 L12 9.5 L1 9.5 Z" fill="currentColor" />
   </svg>
 );
 
-const WifiGlyph: React.FC<{ color: string }> = ({ color }) => (
+const WIFI_FAN =
+  "M6.5 9.6 L0.4 2.9 C2 1.4 4.1 0.5 6.5 0.5 C8.9 0.5 11 1.4 12.6 2.9 Z";
+
+const WifiGlyph: React.FC = () => (
   <svg width="13" height="10" viewBox="0 0 13 10" aria-hidden="true">
-    <path
-      d="M6.5 9.6 L0.4 2.9 C2 1.4 4.1 0.5 6.5 0.5 C8.9 0.5 11 1.4 12.6 2.9 Z"
-      fill={color}
-    />
+    <path d={WIFI_FAN} fill="currentColor" />
   </svg>
 );
 
-const WifiOffGlyph: React.FC<{ color: string }> = ({ color }) => (
+const WifiOffGlyph: React.FC = () => (
   <svg width="13" height="10" viewBox="0 0 13 10" aria-hidden="true">
-    <path
-      d="M6.5 9.6 L0.4 2.9 C2 1.4 4.1 0.5 6.5 0.5 C8.9 0.5 11 1.4 12.6 2.9 Z"
-      fill={color}
-      opacity="0.3"
-    />
+    <path d={WIFI_FAN} fill="currentColor" opacity="0.3" />
     <path
       d="M1.5 0.8 L11.5 9.2"
-      stroke={color}
+      stroke="currentColor"
       strokeWidth="1.3"
       strokeLinecap="round"
     />
   </svg>
 );
 
-const BatteryGlyph: React.FC<{ color: string }> = ({ color }) => (
+const BatteryGlyph: React.FC = () => (
   <svg width="9" height="13" viewBox="0 0 9 13" aria-hidden="true">
-    <rect x="2.75" y="0" width="3.5" height="1.6" rx="0.5" fill={color} />
+    <rect
+      x="2.75"
+      y="0"
+      width="3.5"
+      height="1.6"
+      rx="0.5"
+      fill="currentColor"
+    />
     <rect
       x="0.6"
       y="1.6"
@@ -201,11 +201,9 @@ const BatteryGlyph: React.FC<{ color: string }> = ({ color }) => (
       height="10.8"
       rx="1.6"
       fill="none"
-      stroke={color}
+      stroke="currentColor"
       strokeWidth="1.1"
     />
-    <rect x="2" y="4" width="5" height="7" rx="0.6" fill={color} />
+    <rect x="2" y="4" width="5" height="7" rx="0.6" fill="currentColor" />
   </svg>
 );
-
-export default DeviceFrame;

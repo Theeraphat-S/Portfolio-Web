@@ -6,6 +6,10 @@ import { useStoryScroll } from "../context/useStoryScroll";
 import { CHAPTER_OFFSET, scrollToElement } from "../lib/lenis";
 import { personalData, STORY_CHAPTERS as chapters } from "../data";
 
+/** Resume, email and language rows under the chapter list. */
+const MENU_ACTION =
+  "flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/[0.04] hover:text-white";
+
 export const StoryProgress: React.FC = () => {
   const { lang, t, toggleLang } = useLanguage();
   const { activeIndex, position } = useStoryScroll();
@@ -202,17 +206,17 @@ export const StoryProgress: React.FC = () => {
               </nav>
               <div className="mt-2 flex flex-col border-t border-line pt-2">
                 <a
-                  href="/resume.pdf"
+                  href={personalData.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/[0.04] hover:text-white"
+                  className={MENU_ACTION}
                 >
                   <FileText className="h-4 w-4 text-zinc-400" aria-hidden />
                   {t("เปิด CV", "Resume / CV")}
                 </a>
                 <a
                   href={`mailto:${personalData.email}`}
-                  className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/[0.04] hover:text-white"
+                  className={MENU_ACTION}
                 >
                   <Mail className="h-4 w-4 text-zinc-400" aria-hidden />
                   {t("ส่งอีเมล", "Email me")}
@@ -221,7 +225,7 @@ export const StoryProgress: React.FC = () => {
                   type="button"
                   onClick={toggleLang}
                   aria-label={`Switch language. Current language is ${lang.toUpperCase()}`}
-                  className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm text-zinc-200 hover:bg-white/[0.04] hover:text-white cursor-pointer"
+                  className={`${MENU_ACTION} cursor-pointer`}
                 >
                   <Languages className="h-4 w-4 text-zinc-400" aria-hidden />
                   <span className={lang === "th" ? "text-primary" : ""}>

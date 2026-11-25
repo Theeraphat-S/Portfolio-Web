@@ -78,18 +78,47 @@ const LEVEL_STYLE: Record<
 const tr = (t: (th: string, en: string) => string, text: BilingualText) =>
   t(text.th, text.en);
 
+// Beat 0 is intake (vitals entered, not yet evaluated), beat 1 shows
+// the evaluated risk tier, beat 2 the submitted record.
+const vitalsForBeat = (beat: number | undefined) =>
+  beat === 0 ? { glucose: 98, systolic: 118 } : { glucose: 108, systolic: 122 };
+
+// Client-side risk algorithm (same rules the BLoC evaluates on device)
+const calculateRisk = (gluc: number, sys: number) => {
+  let score = 1; // base lifestyle score
+  let diabetesRisk: RiskLevel = "low";
+  let hypertensionRisk: RiskLevel = "low";
+  let heartRisk: RiskLevel = "low";
+
+  if (gluc >= 126) {
+    score += 6;
+    diabetesRisk = "high";
+  } else if (gluc >= 100) {
+    score += 3;
+    diabetesRisk = "moderate";
+  }
+
+  if (sys >= 140) {
+    score += 5;
+    hypertensionRisk = "high";
+    heartRisk = "moderate";
+  } else if (sys >= 130) {
+    score += 3;
+    hypertensionRisk = "moderate";
+  }
+
+  const level: RiskLevel =
+    score >= 8 ? "high" : score >= 4 ? "moderate" : "low";
+  const tier = LEVEL_STYLE[level].tier;
+
+  return { score, level, tier, diabetesRisk, hypertensionRisk, heartRisk };
+};
+
 export const NcdsScreen: React.FC<NcdsScreenProps> = ({
   onDispatchEvent,
   activeBeat,
 }) => {
   const { t } = useLanguage();
-
-  // Beat 0 is intake (vitals entered, not yet evaluated), beat 1 shows
-  // the evaluated risk tier, beat 2 the submitted record.
-  const vitalsForBeat = (beat: number | undefined) =>
-    beat === 0
-      ? { glucose: 98, systolic: 118 }
-      : { glucose: 108, systolic: 122 };
 
   const initial = vitalsForBeat(activeBeat);
   const [glucose, setGlucose] = useState<number>(initial.glucose); // mg/dL
@@ -97,7 +126,7 @@ export const NcdsScreen: React.FC<NcdsScreenProps> = ({
   const [isEvaluated, setIsEvaluated] = useState(activeBeat !== 0);
   const [isExported, flashExported, setIsExported] = useTransientFlag(2400);
 
-  // Adjust state when activeBeat prop changes
+  // Reset the demo when the story moves to another beat.
   const [prevBeat, setPrevBeat] = useState(activeBeat);
   if (activeBeat !== prevBeat) {
     setPrevBeat(activeBeat);
@@ -112,37 +141,6 @@ export const NcdsScreen: React.FC<NcdsScreenProps> = ({
       setIsExported(true);
     }
   }
-
-  // Client-side risk algorithm (same rules the BLoC evaluates on device)
-  const calculateRisk = (gluc: number, sys: number) => {
-    let score = 1; // base lifestyle score
-    let diabetesRisk: RiskLevel = "low";
-    let hypertensionRisk: RiskLevel = "low";
-    let heartRisk: RiskLevel = "low";
-
-    if (gluc >= 126) {
-      score += 6;
-      diabetesRisk = "high";
-    } else if (gluc >= 100) {
-      score += 3;
-      diabetesRisk = "moderate";
-    }
-
-    if (sys >= 140) {
-      score += 5;
-      hypertensionRisk = "high";
-      heartRisk = "moderate";
-    } else if (sys >= 130) {
-      score += 3;
-      hypertensionRisk = "moderate";
-    }
-
-    const level: RiskLevel =
-      score >= 8 ? "high" : score >= 4 ? "moderate" : "low";
-    const tier = LEVEL_STYLE[level].tier;
-
-    return { score, level, tier, diabetesRisk, hypertensionRisk, heartRisk };
-  };
 
   const risk = calculateRisk(glucose, systolic);
 
@@ -288,57 +286,29 @@ export const NcdsScreen: React.FC<NcdsScreenProps> = ({
             {t("สัญญาณชีพ", "Vital signs")}
           </h3>
 
-          <label className="mt-3 block">
-            <span className="flex items-baseline justify-between">
-              <span className="text-[12px] text-m3-secondary">
-                {t("น้ำตาลในเลือด (อดอาหาร)", "Fasting glucose")}
-              </span>
-              <span className="text-[15px] font-semibold tabular-nums">
-                {glucose}
-                <span className="ml-1 text-[11px] font-normal text-m3-secondary">
-                  mg/dL
-                </span>
-              </span>
-            </span>
-            <input
-              type="range"
-              min="70"
-              max="260"
-              step="1"
-              value={glucose}
-              onChange={(e) =>
-                handleVitalsChange(Number(e.target.value), systolic)
-              }
-              aria-label="Fasting blood glucose level"
-              className="mt-2 h-1 w-full cursor-pointer appearance-none rounded-full bg-m3-secondary-container accent-m3-primary"
-            />
-          </label>
+          <VitalSlider
+            className="mt-3"
+            label={t("น้ำตาลในเลือด (อดอาหาร)", "Fasting glucose")}
+            reading={glucose}
+            unit="mg/dL"
+            min={70}
+            max={260}
+            value={glucose}
+            onChange={(value) => handleVitalsChange(value, systolic)}
+            ariaLabel="Fasting blood glucose level"
+          />
 
-          <label className="mt-4 block">
-            <span className="flex items-baseline justify-between">
-              <span className="text-[12px] text-m3-secondary">
-                {t("ความดันโลหิต", "Blood pressure")}
-              </span>
-              <span className="text-[15px] font-semibold tabular-nums">
-                {systolic}/80
-                <span className="ml-1 text-[11px] font-normal text-m3-secondary">
-                  mmHg
-                </span>
-              </span>
-            </span>
-            <input
-              type="range"
-              min="90"
-              max="185"
-              step="1"
-              value={systolic}
-              onChange={(e) =>
-                handleVitalsChange(glucose, Number(e.target.value))
-              }
-              aria-label="Systolic blood pressure level"
-              className="mt-2 h-1 w-full cursor-pointer appearance-none rounded-full bg-m3-secondary-container accent-m3-primary"
-            />
-          </label>
+          <VitalSlider
+            className="mt-4"
+            label={t("ความดันโลหิต", "Blood pressure")}
+            reading={`${systolic}/80`}
+            unit="mmHg"
+            min={90}
+            max={185}
+            value={systolic}
+            onChange={(value) => handleVitalsChange(glucose, value)}
+            ariaLabel="Systolic blood pressure level"
+          />
         </section>
 
         {/* Per-disease results */}
@@ -347,41 +317,40 @@ export const NcdsScreen: React.FC<NcdsScreenProps> = ({
             {t("ผลแยกรายโรค", "By condition")}
           </h3>
           <ul>
-            {diseases.map((d) => (
-              <li
-                key={d.id}
-                className="flex items-center gap-3 border-t border-m3-outline-variant px-4 py-2.5 first:border-t-0"
-              >
-                {!isEvaluated ? (
-                  <span
-                    className="h-4 w-4 shrink-0 rounded-full border-2 border-m3-outline-variant"
-                    aria-hidden="true"
-                  />
-                ) : d.level === "high" ? (
-                  <AlertTriangle
-                    className={`h-4 w-4 shrink-0 ${LEVEL_STYLE.high.icon}`}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <CheckCircle2
-                    className={`h-4 w-4 shrink-0 ${LEVEL_STYLE[d.level].icon}`}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="flex-1 text-[13px]">{d.title}</span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    isEvaluated
-                      ? LEVEL_STYLE[d.level].chip
-                      : "bg-m3-secondary-container text-m3-secondary"
-                  }`}
+            {diseases.map((d) => {
+              const ConditionIcon =
+                d.level === "high" ? AlertTriangle : CheckCircle2;
+              return (
+                <li
+                  key={d.id}
+                  className="flex items-center gap-3 border-t border-m3-outline-variant px-4 py-2.5 first:border-t-0"
                 >
-                  {isEvaluated
-                    ? tr(t, LEVEL_STYLE[d.level].label)
-                    : t("รอผล", "Pending")}
-                </span>
-              </li>
-            ))}
+                  {!isEvaluated ? (
+                    <span
+                      className="h-4 w-4 shrink-0 rounded-full border-2 border-m3-outline-variant"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ConditionIcon
+                      className={`h-4 w-4 shrink-0 ${LEVEL_STYLE[d.level].icon}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="flex-1 text-[13px]">{d.title}</span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      isEvaluated
+                        ? LEVEL_STYLE[d.level].chip
+                        : "bg-m3-secondary-container text-m3-secondary"
+                    }`}
+                  >
+                    {isEvaluated
+                      ? tr(t, LEVEL_STYLE[d.level].label)
+                      : t("รอผล", "Pending")}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>
@@ -448,4 +417,46 @@ export const NcdsScreen: React.FC<NcdsScreenProps> = ({
   );
 };
 
-export default NcdsScreen;
+const VitalSlider: React.FC<{
+  className: string;
+  label: string;
+  reading: React.ReactNode;
+  unit: string;
+  min: number;
+  max: number;
+  value: number;
+  onChange: (value: number) => void;
+  ariaLabel: string;
+}> = ({
+  className,
+  label,
+  reading,
+  unit,
+  min,
+  max,
+  value,
+  onChange,
+  ariaLabel,
+}) => (
+  <label className={`${className} block`}>
+    <span className="flex items-baseline justify-between">
+      <span className="text-[12px] text-m3-secondary">{label}</span>
+      <span className="text-[15px] font-semibold tabular-nums">
+        {reading}
+        <span className="ml-1 text-[11px] font-normal text-m3-secondary">
+          {unit}
+        </span>
+      </span>
+    </span>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step="1"
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      aria-label={ariaLabel}
+      className="mt-2 h-1 w-full cursor-pointer appearance-none rounded-full bg-m3-secondary-container accent-m3-primary"
+    />
+  </label>
+);

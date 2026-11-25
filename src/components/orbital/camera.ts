@@ -107,7 +107,7 @@ export function intensityAt(position: number): number {
 
 export type Mat4 = Float32Array;
 
-export function multiply(a: Mat4, b: Mat4): Mat4 {
+function multiply(a: Mat4, b: Mat4): Mat4 {
   const out = new Float32Array(16);
   for (let c = 0; c < 4; c++) {
     for (let r = 0; r < 4; r++) {
@@ -131,7 +131,16 @@ function rotateY(rad: number): Mat4 {
   return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
 }
 
-function perspective(fovY: number, aspect: number, near: number, far: number) {
+function translation([x, y, z]: Vec3): Mat4 {
+  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1]);
+}
+
+function perspective(
+  fovY: number,
+  aspect: number,
+  near: number,
+  far: number,
+): Mat4 {
   const f = 1 / Math.tan(fovY / 2);
   const nf = 1 / (near - far);
   return new Float32Array([
@@ -195,10 +204,11 @@ export function cameraFor(pose: Pose, aspect: number): CameraFrame {
 
   // Look at Earth, then turn so Earth lands at (az, el) in the view.
   const look = multiply(rotateY(-o), translation(eye));
+  const cosEl = Math.cos(pose.el * DEG);
   const e: Vec3 = [
-    Math.cos(pose.el * DEG) * Math.sin(pose.az * DEG),
+    cosEl * Math.sin(pose.az * DEG),
     -Math.sin(pose.el * DEG),
-    -Math.cos(pose.el * DEG) * Math.cos(pose.az * DEG),
+    -cosEl * Math.cos(pose.az * DEG),
   ];
   const beta = -Math.asin(e[0]);
   const alpha = Math.asin(e[1] / Math.cos(beta));
@@ -214,10 +224,12 @@ export function cameraFor(pose: Pose, aspect: number): CameraFrame {
   // starts on the lit side, so the ring draws in from the light.
   const right: Vec3 = [view[0], view[4], view[8]];
   const up: Vec3 = [view[1], view[5], view[9]];
+  const cosLit = Math.cos(pose.lit * DEG);
+  const sinLit = Math.sin(pose.lit * DEG);
   const lit: Vec3 = [
-    right[0] * Math.cos(pose.lit * DEG) + up[0] * Math.sin(pose.lit * DEG),
-    right[1] * Math.cos(pose.lit * DEG) + up[1] * Math.sin(pose.lit * DEG),
-    right[2] * Math.cos(pose.lit * DEG) + up[2] * Math.sin(pose.lit * DEG),
+    right[0] * cosLit + up[0] * sinLit,
+    right[1] * cosLit + up[1] * sinLit,
+    right[2] * cosLit + up[2] * sinLit,
   ];
   const along = dot(lit, forward);
   const u = normalize([
@@ -238,10 +250,6 @@ export function cameraFor(pose: Pose, aspect: number): CameraFrame {
       radius: Math.sqrt(1 - inv * inv),
     },
   };
-}
-
-function translation([x, y, z]: Vec3): Mat4 {
-  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1]);
 }
 
 /** How squarely a point on the unit sphere faces the camera (≤ 0: hidden). */

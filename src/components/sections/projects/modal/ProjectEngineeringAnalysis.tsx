@@ -55,9 +55,7 @@ export const ProjectEngineeringAnalysis: React.FC<
   );
 
   const outcomeText = lang === "th" ? project.outcomeTh : project.outcomeEn;
-  const hasCaseStudy = analysisCards.length > 0 || Boolean(outcomeText);
-
-  if (!hasCaseStudy) return null;
+  if (analysisCards.length === 0 && !outcomeText) return null;
 
   return (
     <div className="space-y-3 pt-2">
@@ -85,7 +83,7 @@ export const ProjectEngineeringAnalysis: React.FC<
               >
                 <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-zinc-100">
                   <Icon className="w-3.5 h-3.5 shrink-0 text-primary" />
-                  <span>{lang === "th" ? card.labelTh : card.labelEn}</span>
+                  <span>{t(card.labelTh, card.labelEn)}</span>
                 </div>
                 <p className="text-xs text-zinc-300 leading-relaxed">
                   {card.content}

@@ -8,15 +8,7 @@ interface SmoothScrollProps {
 
 export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (prefersReducedMotion) {
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
       duration: 1.2,
@@ -37,7 +29,7 @@ export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
 
     animationFrameId = requestAnimationFrame(raf);
 
-    // Make lenis available globally for smooth programmatic scrolling
+    // Read through getLenis() by programmatic scrolls and dialogs.
     window.__lenis = lenis;
 
     return () => {

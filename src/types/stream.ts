@@ -15,14 +15,5 @@ export interface BLoCStreamEvent {
   latencyMs?: number;
 }
 
-export interface CreateStreamEventParams {
-  projectId: string;
-  source: string;
-  type: StreamEventType;
-  tag: string;
-  name: string;
-  stateName?: string;
-  details: string;
-  payload?: Record<string, unknown>;
-  latencyMs?: number;
-}
+/** Everything but the fields createStreamEvent stamps on. */
+export type CreateStreamEventParams = Omit<BLoCStreamEvent, "id" | "timestamp">;

@@ -85,6 +85,9 @@ const SOURCE_BY_PROJECT: Record<string, string> = {
   "pos-system": "PosScreen",
 };
 
+// Pinto's screen tabs, one per beat.
+const PINTO_TABS: PintoState[] = ["webview", "streak", "profile"];
+
 // The event a beat emits carries that beat's on-screen state, so the
 // dock and DevTools log read the same values as the device.
 const beatEvent = (
@@ -111,8 +114,8 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
   onSelect,
   onPrefetch,
 }) => {
-  const { lang, t } = useLanguage();
-  const [activeBeat, setActiveBeat] = useState<number>(0);
+  const { t } = useLanguage();
+  const [activeBeat, setActiveBeat] = useState(0);
   const [pintoActiveTab, setPintoActiveTab] = useState<PintoState>("webview");
   const [posOnline, setPosOnline] = useState(true);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -183,7 +186,6 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
     setStreamEvents((prev) => [event, ...prev.slice(0, 24)]);
   };
 
-  // Synchronize Active Beat State & Dispatch Realtime Telemetry
   const applyBeat = useCallback(
     (bIdx: number) => {
       setActiveBeat(bIdx);
@@ -191,8 +193,7 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
       if (!beat) return;
 
       if (project.id === "pinto-app") {
-        const tabs: PintoState[] = ["webview", "streak", "profile"];
-        setPintoActiveTab(tabs[bIdx] || "webview");
+        setPintoActiveTab(PINTO_TABS[bIdx] || "webview");
       }
 
       if (bIdx === emittedBeatRef.current) return;
@@ -243,74 +244,68 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
 
   const handleTabClick = (tab: PintoState) => {
     setPintoActiveTab(tab);
-    const tabIdx = tab === "webview" ? 0 : tab === "streak" ? 1 : 2;
+    const tabIdx = PINTO_TABS.indexOf(tab);
     setActiveBeat(tabIdx);
     // The screen emits its own tap event; a later scroll back to the
     // previous beat is then a change again.
     emittedBeatRef.current = tabIdx;
   };
 
-  const displayYear =
-    lang === "th"
-      ? project.yearTh || project.year
-      : project.yearEn || project.year;
+  const displayYear = t(
+    project.yearTh || project.year,
+    project.yearEn || project.year,
+  );
 
   const [titleTh, featureTh] = splitTitle(project.titleTh);
   const [titleEn, featureEn] = splitTitle(project.titleEn);
-  const primaryTitle = lang === "th" ? titleTh : titleEn;
+  const primaryTitle = t(titleTh, titleEn);
 
   const activeBeatData = beats[activeBeat];
   const activeBeatLabel = activeBeatData
-    ? (lang === "th" ? activeBeatData.badgeTh : activeBeatData.badgeEn).replace(
-        /^\d+\s*/,
-        "",
-      )
+    ? t(activeBeatData.badgeTh, activeBeatData.badgeEn).replace(/^\d+\s*/, "")
     : "";
 
-  // Render Phone Simulator Device (Sticky Pin Anchor)
   const renderDeviceMockup = () => {
     return (
       <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[360px] flex flex-col items-center gap-3">
         {/* Active stage label, in flow directly above the device so a
             stage change shows next to the screen it changes. The rail
             fills as the reader scrolls (not under reduced motion). */}
-        {
-          <div className="w-full px-3.5 py-1.5 rounded-lg bg-hud/90 border border-primary/25 backdrop-blur-md shadow-sm font-mono text-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                <span className="text-primary font-semibold truncate">
-                  {activeBeatLabel}
-                </span>
-              </div>
-              <div
-                className="flex items-center gap-1.5 text-zinc-300 shrink-0"
-                aria-live="polite"
-              >
-                <span className="sr-only">{t("ขั้นตอน", "Step")}</span>
-                <span className="text-primary font-semibold">
-                  {String(activeBeat + 1).padStart(2, "0")}
-                </span>
-                <span className="text-zinc-600">/</span>
-                <span className="text-zinc-400">
-                  {String(beats.length).padStart(2, "0")}
-                </span>
-              </div>
+        <div className="w-full px-3.5 py-1.5 rounded-lg bg-hud/90 border border-primary/25 backdrop-blur-md shadow-sm font-mono text-xs">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+              <span className="text-primary font-semibold truncate">
+                {activeBeatLabel}
+              </span>
             </div>
-            {!shouldReduceMotion && (
-              <div aria-hidden="true" className="mt-1.5 mb-0.5 flex gap-1">
-                {segments.map((segment, sIdx) => (
-                  <span key={sIdx} className="h-px flex-1 bg-line">
-                    <m.span
-                      className="block h-full origin-left bg-signal"
-                      style={{ scaleX: segment }}
-                    />
-                  </span>
-                ))}
-              </div>
-            )}
+            <div
+              className="flex items-center gap-1.5 text-zinc-300 shrink-0"
+              aria-live="polite"
+            >
+              <span className="sr-only">{t("ขั้นตอน", "Step")}</span>
+              <span className="text-primary font-semibold">
+                {String(activeBeat + 1).padStart(2, "0")}
+              </span>
+              <span className="text-zinc-600">/</span>
+              <span className="text-zinc-400">
+                {String(beats.length).padStart(2, "0")}
+              </span>
+            </div>
           </div>
-        }
+          {!shouldReduceMotion && (
+            <div aria-hidden="true" className="mt-1.5 mb-0.5 flex gap-1">
+              {segments.map((segment, sIdx) => (
+                <span key={sIdx} className="h-px flex-1 bg-line">
+                  <m.span
+                    className="block h-full origin-left bg-signal"
+                    style={{ scaleX: segment }}
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
         <DeviceFrame
           screenId={`screen-panel-${project.id}`}
@@ -338,7 +333,6 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
           )}
         </DeviceFrame>
 
-        {/* Live Reactive BLoC Event Dock directly under Chassis */}
         <LiveEventDock
           latestEvent={streamEvents[0] || null}
           animateEntry={!shouldReduceMotion}
@@ -410,15 +404,15 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToBeat(bIdx)}
-                  aria-label={`${lang === "th" ? beat.badgeTh : beat.badgeEn}: ${lang === "th" ? beat.titleTh : beat.titleEn}`}
+                  aria-label={`${t(beat.badgeTh, beat.badgeEn)}: ${t(beat.titleTh, beat.titleEn)}`}
                   className="absolute inset-0 z-10 cursor-pointer outline-none"
                 />
                 <p
-                  className={`font-mono text-xs  font-semibold ${
+                  className={`font-mono text-xs font-semibold ${
                     isActive ? "text-primary" : "text-zinc-400"
                   }`}
                 >
-                  {lang === "th" ? beat.badgeTh : beat.badgeEn}
+                  {t(beat.badgeTh, beat.badgeEn)}
                 </p>
                 <div className="mt-2">
                   <BilingualStack
@@ -461,38 +455,34 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
   // sits flush against the top of the device. Each step fills as the
   // reader scrolls past the device.
   const renderStageText = () => {
-    const beat = beats[activeBeat];
+    if (!activeBeatData) return null;
+    // Every stage's text shares one grid cell, so switching stage or
+    // language never changes the height above the device.
     return (
-      <>
-        {beat && (
-          // Every stage's text shares one grid cell, so switching stage or
-          // language never changes the height above the device.
-          <div aria-live="polite" className="grid">
-            {beats.map((b, bIdx) => (
-              <div
-                key={b.id}
-                aria-hidden={bIdx !== activeBeat}
-                className={`col-start-1 row-start-1 ${bIdx === activeBeat ? "" : "invisible"}`}
-              >
-                {/* Only the shown stage is a heading in the outline. */}
-                <BilingualStack
-                  as={bIdx === activeBeat ? "h4" : "div"}
-                  className="text-base font-semibold text-white tracking-tight"
-                  th={b.titleTh}
-                  en={b.titleEn}
-                />
-                <div className="mt-1.5">
-                  <BilingualStack
-                    className="text-sm text-zinc-300 font-normal leading-relaxed"
-                    th={b.descriptionTh}
-                    en={b.descriptionEn}
-                  />
-                </div>
-              </div>
-            ))}
+      <div aria-live="polite" className="grid">
+        {beats.map((b, bIdx) => (
+          <div
+            key={b.id}
+            aria-hidden={bIdx !== activeBeat}
+            className={`col-start-1 row-start-1 ${bIdx === activeBeat ? "" : "invisible"}`}
+          >
+            {/* Only the shown stage is a heading in the outline. */}
+            <BilingualStack
+              as={bIdx === activeBeat ? "h4" : "div"}
+              className="text-base font-semibold text-white tracking-tight"
+              th={b.titleTh}
+              en={b.titleEn}
+            />
+            <div className="mt-1.5">
+              <BilingualStack
+                className="text-sm text-zinc-300 font-normal leading-relaxed"
+                th={b.descriptionTh}
+                en={b.descriptionEn}
+              />
+            </div>
           </div>
-        )}
-      </>
+        ))}
+      </div>
     );
   };
 
@@ -518,10 +508,7 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
                     : "border-line text-zinc-400 hover:text-zinc-200"
                 }`}
               >
-                {(lang === "th" ? b.badgeTh : b.badgeEn).replace(
-                  /\s*\/\/\s*/,
-                  " ",
-                )}
+                {t(b.badgeTh, b.badgeEn).replace(/\s*\/\/\s*/, " ")}
                 <m.span
                   aria-hidden="true"
                   className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-signal/70"
@@ -535,7 +522,6 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
     );
   };
 
-  // Render Project Narrative Header Block
   const renderProjectHeader = () => {
     return (
       <div className="space-y-6">
@@ -565,15 +551,13 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
           />
         </div>
 
-        {/* Description */}
         <BilingualStack
           className="text-sm xl:text-base text-zinc-300/90 font-normal leading-relaxed max-w-xl"
           th={highlightTerms(project.descriptionTh)}
           en={highlightTerms(project.descriptionEn)}
         />
 
-        {/* Outcome metrics */}
-        {project.metrics && project.metrics.length > 0 && (
+        {project.metrics.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-line sm:py-3.5 divide-y sm:divide-y-0 sm:divide-x divide-line">
             {project.metrics.map((metric, mIdx) => (
               <div
@@ -685,7 +669,6 @@ export const EditorialCaseStudy: React.FC<EditorialCaseStudyProps> = ({
         )}
       </div>
 
-      {/* Flutter & BLoC DevTools Drawer */}
       {drawerLoaded && (
         <ChunkBoundary onError={handleDrawerError}>
           <Suspense fallback={null}>

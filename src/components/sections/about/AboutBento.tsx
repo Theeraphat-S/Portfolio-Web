@@ -65,7 +65,6 @@ export const AboutBento: React.FC = () => {
                 <dt className="flex items-baseline justify-between gap-3 font-mono text-xs text-zinc-400">
                   <BilingualStack
                     as="span"
-                    className=""
                     th={item.labelTh}
                     en={item.labelEn}
                   />

@@ -10,6 +10,7 @@ import {
   Code2,
   Activity,
   Trash2,
+  type IconComponent,
 } from "../icons/Icons";
 import { BLoCStreamEvent } from "../../types/stream";
 import { DART_SNIPPETS } from "../../data/dartCodeSnippets";
@@ -17,10 +18,12 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useDialog } from "../../hooks/useDialog";
 import { useTransientFlag } from "../../hooks/useTransientFlag";
 
+export type DevToolsTab = "stream" | "code" | "telemetry";
+
 interface DevToolsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: "stream" | "code" | "telemetry";
+  initialTab?: DevToolsTab;
   projectId: string;
   events: BLoCStreamEvent[];
   onClearEvents: () => void;
@@ -34,10 +37,8 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
   events,
   onClearEvents,
 }) => {
-  const { lang, t } = useLanguage();
-  const [tabOverride, setTabOverride] = useState<
-    "stream" | "code" | "telemetry" | null
-  >(null);
+  const { t } = useLanguage();
+  const [tabOverride, setTabOverride] = useState<DevToolsTab | null>(null);
   const activeTab = tabOverride ?? initialTab;
   const [isCopied, flashCopied] = useTransientFlag(2000);
   const [copyFailed, flashCopyFailed] = useTransientFlag(3000);
@@ -45,10 +46,45 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(isOpen, dialogRef, onClose);
 
-  const snippet = DART_SNIPPETS[projectId] || DART_SNIPPETS["ncds-screening"];
+  const snippet = DART_SNIPPETS[projectId] ?? DART_SNIPPETS["ncds-screening"];
+
+  const tabs: { id: DevToolsTab; icon: IconComponent; label: string }[] = [
+    {
+      id: "stream",
+      icon: Terminal,
+      label: `${t("BLoC Event Stream", "BLoC Stream")} (${events.length})`,
+    },
+    {
+      id: "code",
+      icon: Code2,
+      label: t("Dart Source Code", "Dart Source"),
+    },
+    {
+      id: "telemetry",
+      icon: Activity,
+      label: t("ประสิทธิภาพระบบ", "Engine Specs"),
+    },
+  ];
+
+  const specs = [
+    {
+      title: "FRAME BUDGET",
+      value: "16.6ms / 60 FPS",
+      detail: "Zero Jank & Isolated Rebuilds",
+    },
+    {
+      title: "STATE DISCIPLINE",
+      value: "BLoC / Equatable",
+      detail: "Deterministic Event-to-State",
+    },
+    {
+      title: "DATA PERSISTENCE",
+      value: snippet.persistence.label,
+      detail: snippet.persistence.detail,
+    },
+  ];
 
   const handleCopyCode = async () => {
-    if (!snippet) return;
     try {
       // Clipboard is unavailable on insecure origins and can be denied.
       if (!navigator.clipboard) throw new Error("clipboard unavailable");
@@ -94,7 +130,7 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
             {/* Header Strip */}
             <div className="px-4 sm:px-5 py-4 border-b border-line flex items-center justify-between gap-3 bg-deck-head">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-signal " />
+                <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-signal" />
                 <div className="min-w-0">
                   <span className="text-xs text-primary font-semibold block">
                     Flutter DevTools & architecture
@@ -108,7 +144,6 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Close Button */}
               <button
                 type="button"
                 onClick={onClose}
@@ -119,49 +154,24 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
               </button>
             </div>
 
-            {/* Navigation Tabs */}
+            {/* Tabs */}
             <div className="px-4 sm:px-5 pt-3 pb-2 border-b border-line bg-deck-bar flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setTabOverride("stream")}
-                  className={`px-3 py-1.5 min-h-11 lg:min-h-0 pointer-coarse:min-h-11 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "stream"
-                      ? "bg-primary/15 text-primary border-[1.5px] border-primary shadow-hard-xs font-semibold"
-                      : "border-[1.5px] border-transparent text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  <Terminal className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {t("BLoC Event Stream", "BLoC Stream")} ({events.length})
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTabOverride("code")}
-                  className={`px-3 py-1.5 min-h-11 lg:min-h-0 pointer-coarse:min-h-11 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "code"
-                      ? "bg-primary/15 text-primary border-[1.5px] border-primary shadow-hard-xs font-semibold"
-                      : "border-[1.5px] border-transparent text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  <Code2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>{t("Dart Source Code", "Dart Source")}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTabOverride("telemetry")}
-                  className={`px-3 py-1.5 min-h-11 lg:min-h-0 pointer-coarse:min-h-11 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "telemetry"
-                      ? "bg-primary/15 text-primary border-[1.5px] border-primary shadow-hard-xs font-semibold"
-                      : "border-[1.5px] border-transparent text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  <Activity className="w-3.5 h-3.5 shrink-0" />
-                  <span>{t("ประสิทธิภาพระบบ", "Engine Specs")}</span>
-                </button>
+                {tabs.map(({ id, icon: Icon, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTabOverride(id)}
+                    className={`px-3 py-1.5 min-h-11 lg:min-h-0 pointer-coarse:min-h-11 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
+                      activeTab === id
+                        ? "bg-primary/15 text-primary border-[1.5px] border-primary shadow-hard-xs font-semibold"
+                        : "border-[1.5px] border-transparent text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                ))}
               </div>
 
               {/* Auxiliary action */}
@@ -205,16 +215,16 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
               )}
             </div>
 
-            {/* Tab Body Contents */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 text-xs space-y-4">
               {/* TAB 1: BLoC Event Stream */}
               {activeTab === "stream" && (
                 <div className="space-y-3">
                   <div className="p-3 rounded-xl bg-white/[0.02] border border-line text-xs text-zinc-400 flex items-center justify-between">
                     <span>
-                      {lang === "th"
-                        ? "Event Stream ที่เกิดจากการเลื่อนอ่านเรื่องและการแตะหน้าจอจำลอง"
-                        : "Events from scrolling the story and tapping the device."}
+                      {t(
+                        "Event Stream ที่เกิดจากการเลื่อนอ่านเรื่องและการแตะหน้าจอจำลอง",
+                        "Events from scrolling the story and tapping the device.",
+                      )}
                     </span>
                     <span className="text-primary font-semibold">
                       Unidirectional BLoC
@@ -276,20 +286,17 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
               )}
 
               {/* TAB 2: Dart Source Code */}
-              {activeTab === "code" && snippet && (
+              {activeTab === "code" && (
                 <div className="space-y-3">
                   <div className="p-3 rounded-xl bg-white/[0.02] border border-line text-zinc-300 text-xs">
                     <p className="font-sans font-normal">
-                      {lang === "th"
-                        ? snippet.explanationTh
-                        : snippet.explanationEn}
+                      {t(snippet.explanationTh, snippet.explanationEn)}
                     </p>
                     <span className="text-xs text-primary block mt-1">
                       File: {snippet.filePath}
                     </span>
                   </div>
 
-                  {/* Code Block with line numbering */}
                   <div className="p-4 rounded-lg bg-deck-well border border-line overflow-x-auto text-[11.5px] leading-relaxed font-mono text-zinc-300">
                     <pre>
                       <code>{snippet.code}</code>
@@ -302,41 +309,22 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
               {activeTab === "telemetry" && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-line space-y-1">
-                      <span className="text-xs text-zinc-400 block">
-                        FRAME BUDGET
-                      </span>
-                      <span className="text-xl font-semibold text-primary block font-mono">
-                        16.6ms / 60 FPS
-                      </span>
-                      <span className="text-xs text-zinc-400 block">
-                        Zero Jank & Isolated Rebuilds
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-line space-y-1">
-                      <span className="text-xs text-zinc-400 block">
-                        STATE DISCIPLINE
-                      </span>
-                      <span className="text-xl font-semibold text-primary block font-mono">
-                        BLoC / Equatable
-                      </span>
-                      <span className="text-xs text-zinc-400 block">
-                        Deterministic Event-to-State
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-line space-y-1">
-                      <span className="text-xs text-zinc-400 block">
-                        DATA PERSISTENCE
-                      </span>
-                      <span className="text-xl font-semibold text-primary block font-mono">
-                        {snippet.persistence.label}
-                      </span>
-                      <span className="text-xs text-zinc-400 block">
-                        {snippet.persistence.detail}
-                      </span>
-                    </div>
+                    {specs.map(({ title, value, detail }) => (
+                      <div
+                        key={title}
+                        className="p-4 rounded-xl bg-white/[0.02] border border-line space-y-1"
+                      >
+                        <span className="text-xs text-zinc-400 block">
+                          {title}
+                        </span>
+                        <span className="text-xl font-semibold text-primary block font-mono">
+                          {value}
+                        </span>
+                        <span className="text-xs text-zinc-400 block">
+                          {detail}
+                        </span>
+                      </div>
+                    ))}
                   </div>
 
                   <div className="p-4 rounded-xl bg-surface border border-line space-y-2 text-xs">
@@ -350,9 +338,10 @@ export const DevToolsDrawer: React.FC<DevToolsDrawerProps> = ({
                       </span>
                     </h4>
                     <p className="text-zinc-300 font-sans leading-relaxed text-xs">
-                      {lang === "th"
-                        ? "เพื่อรักษาความเร็ว 60-120 FPS โมบายแอปพลิเคชันจะแยก BlocBuilder ให้ครอบคลุมเฉพาะ Widget ที่ต้องแสดงผลค่าใหม่เท่านั้น (เช่น เฉพาะตัวแสดงผลคะแนนหรือปุ่มตะกร้า) ป้องกันการ Rebuild ทั้งหน้าจอ และใช้ const constructor ตลอดทั้ง Widget Tree"
-                        : "To sustain 60-120 FPS execution, BlocBuilders are strictly scoped around micro-widgets that genuinely depend on state mutations (e.g. Risk score badge or Cart counter), avoiding whole-tree redraws while enforcing const constructors everywhere."}
+                      {t(
+                        "เพื่อรักษาความเร็ว 60-120 FPS โมบายแอปพลิเคชันจะแยก BlocBuilder ให้ครอบคลุมเฉพาะ Widget ที่ต้องแสดงผลค่าใหม่เท่านั้น (เช่น เฉพาะตัวแสดงผลคะแนนหรือปุ่มตะกร้า) ป้องกันการ Rebuild ทั้งหน้าจอ และใช้ const constructor ตลอดทั้ง Widget Tree",
+                        "To sustain 60-120 FPS execution, BlocBuilders are strictly scoped around micro-widgets that genuinely depend on state mutations (e.g. Risk score badge or Cart counter), avoiding whole-tree redraws while enforcing const constructors everywhere.",
+                      )}
                     </p>
                   </div>
                 </div>

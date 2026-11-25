@@ -11,6 +11,7 @@ import {
   ReceiptText,
   Package,
   Coffee,
+  type IconComponent,
 } from "../icons/Icons";
 import { useLanguage } from "../../context/LanguageContext";
 import { BLoCStreamEvent } from "../../types/stream";
@@ -37,6 +38,15 @@ interface QueuedOrder {
 // Deep green accent of the POS app.
 const POS_GREEN = "#006c4c";
 
+const cartTotals = (items: PosDemoItem[]) =>
+  items.reduce(
+    (acc, it) => ({
+      count: acc.count + it.qty,
+      total: acc.total + it.price * it.qty,
+    }),
+    { count: 0, total: 0 },
+  );
+
 export const PosScreen: React.FC<PosScreenProps> = ({
   onDispatchEvent,
   activeBeat,
@@ -51,8 +61,11 @@ export const PosScreen: React.FC<PosScreenProps> = ({
   const [dismissedSnackbar, setDismissedSnackbar] = useState<string | null>(
     null,
   );
+  const [cartItems, setCartItems] = useState<PosDemoItem[]>(
+    posDemo.startingCart,
+  );
 
-  // Adjust state when activeBeat prop changes
+  // Reset the demo when the story moves to another beat.
   const [prevBeat, setPrevBeat] = useState(activeBeat);
   if (activeBeat !== prevBeat) {
     setPrevBeat(activeBeat);
@@ -79,12 +92,7 @@ export const PosScreen: React.FC<PosScreenProps> = ({
     onOnlineChange?.(isOnline);
   }, [isOnline, onOnlineChange]);
 
-  const [cartItems, setCartItems] = useState<PosDemoItem[]>(
-    posDemo.startingCart,
-  );
-
-  const totalAmount = cartItems.reduce((acc, it) => acc + it.price * it.qty, 0);
-  const itemTotal = cartItems.reduce((acc, it) => acc + it.qty, 0);
+  const { count: itemTotal, total: totalAmount } = cartTotals(cartItems);
   // Thai prices include 7% VAT; the summary shows the included share.
   const vatIncluded = (totalAmount * 7) / 107;
 
@@ -98,7 +106,7 @@ export const PosScreen: React.FC<PosScreenProps> = ({
     setCartItems(updated);
     setIsCompleted(false);
 
-    const newTotal = updated.reduce((acc, i) => acc + i.price * i.qty, 0);
+    const { count: newCount, total: newTotal } = cartTotals(updated);
 
     onDispatchEvent?.(
       createStreamEvent({
@@ -110,7 +118,7 @@ export const PosScreen: React.FC<PosScreenProps> = ({
         stateName: "CartUpdatedState",
         details: `SKU updated ➔ New Order Total: ฿${newTotal}`,
         payload: {
-          itemsCount: updated.reduce((acc, i) => acc + i.qty, 0),
+          itemsCount: newCount,
           totalAmount: newTotal,
         },
         latencyMs: 0.5,
@@ -149,7 +157,6 @@ export const PosScreen: React.FC<PosScreenProps> = ({
   const handleFlushQueue = () => {
     setIsOnline(true);
     const count = pendingSyncCount;
-    const ordersToSync = [...queuedOrders];
     setPendingSyncCount(0);
     setQueuedOrders([]);
     setJustSynced(count);
@@ -166,7 +173,7 @@ export const PosScreen: React.FC<PosScreenProps> = ({
         details: `Replayed ${count} queued transactions; the server drops duplicate UUIDs.`,
         payload: {
           flushedCount: count,
-          syncedOrders: ordersToSync,
+          syncedOrders: queuedOrders,
           strategy: "IDEMPOTENT_REPLAY",
         },
         latencyMs: 12.4,
@@ -388,22 +395,16 @@ export const PosScreen: React.FC<PosScreenProps> = ({
                   ฿{item.price * item.qty}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
+                  <QtyButton
+                    icon={Minus}
+                    label={`Decrease quantity of ${item.name}`}
                     onClick={() => updateItemQty(item.id, -1)}
-                    aria-label={`Decrease quantity of ${item.name}`}
-                    className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-pos-outline text-pos-icon"
-                  >
-                    <Minus className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <QtyButton
+                    icon={Plus}
+                    label={`Increase quantity of ${item.name}`}
                     onClick={() => updateItemQty(item.id, 1)}
-                    aria-label={`Increase quantity of ${item.name}`}
-                    className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-pos-outline text-pos-icon"
-                  >
-                    <Plus className="h-3 w-3" aria-hidden="true" />
-                  </button>
+                  />
                 </div>
               </div>
             </li>
@@ -501,4 +502,17 @@ export const PosScreen: React.FC<PosScreenProps> = ({
   );
 };
 
-export default PosScreen;
+const QtyButton: React.FC<{
+  icon: IconComponent;
+  label: string;
+  onClick: () => void;
+}> = ({ icon: Icon, label, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-pos-outline text-pos-icon"
+  >
+    <Icon className="h-3 w-3" aria-hidden="true" />
+  </button>
+);

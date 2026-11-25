@@ -5,7 +5,6 @@ import { m } from "motion/react";
 import { FADE_UP, IN_VIEW } from "../../../lib/motion";
 import { useLanguage } from "../../../context/LanguageContext";
 import { portfolioData, bridgeFor } from "../../../data";
-import { SkillCategory } from "../../../types";
 import { ChapterEyebrow } from "../../ChapterEyebrow";
 
 const LEAD_META = {
@@ -53,8 +52,8 @@ export const Skills: React.FC = () => {
         <BilingualStack
           as="h2"
           className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-tight"
-          th={"ทักษะและเครื่องมือ"}
-          en={"Skills & Tools"}
+          th="ทักษะและเครื่องมือ"
+          en="Skills & Tools"
         />
         <ChapterBridge
           bridge={bridgeFor("capabilities")}
@@ -120,7 +119,7 @@ export const Skills: React.FC = () => {
       )}
 
       <div className="mt-10 sm:mt-14 grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
-        {rest.map((category: SkillCategory) => (
+        {rest.map((category) => (
           <m.div
             key={category.nameEn}
             initial="hidden"

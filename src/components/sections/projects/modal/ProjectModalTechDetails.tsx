@@ -21,7 +21,7 @@ export const ProjectModalTechDetails: React.FC<
           {t("ภาพรวมโครงการ", "Project Overview")}
         </h4>
         <p className="text-sm text-zinc-200 leading-relaxed bg-void p-4 rounded-lg border border-line">
-          {lang === "th" ? project.descriptionTh : project.descriptionEn}
+          {t(project.descriptionTh, project.descriptionEn)}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export const ProjectModalTechDetails: React.FC<
           {t("สถาปัตยกรรมระบบ (Architecture)", "System Architecture")}
         </h4>
         <div className="p-3.5 rounded-lg bg-void border border-line text-sm leading-relaxed text-zinc-300">
-          {lang === "th" ? project.architectureTh : project.architectureEn}
+          {t(project.architectureTh, project.architectureEn)}
         </div>
       </div>
 

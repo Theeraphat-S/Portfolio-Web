@@ -244,6 +244,20 @@ export function createRenderer(
     1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
   ]);
 
+  // Interleaved [x, y, z, size, alpha]: 5 floats, 20 bytes per point.
+  const pointAttrs = [
+    points.a("aPos"),
+    points.a("aSize"),
+    points.a("aAlpha"),
+  ] as const;
+  const enablePointAttrs = () => {
+    const [pos, size, alpha] = pointAttrs;
+    for (const attr of pointAttrs) gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(size, 1, gl.FLOAT, false, 20, 12);
+    gl.vertexAttribPointer(alpha, 1, gl.FLOAT, false, 20, 16);
+  };
+
   const drawLines = (
     target: WebGLBuffer | null,
     count: number,
@@ -297,14 +311,8 @@ export function createRenderer(
       gl.uniform1f(points.u("uBoost"), input.starBoost);
       gl.uniform3fv(points.u("uColor"), palette.ink);
       gl.uniform1f(points.u("uAlpha"), input.starAlpha);
-      const pos = points.a("aPos");
-      const size = points.a("aSize");
-      const alpha = points.a("aAlpha");
       gl.bindBuffer(gl.ARRAY_BUFFER, stars);
-      for (const attr of [pos, size, alpha]) gl.enableVertexAttribArray(attr);
-      gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 20, 0);
-      gl.vertexAttribPointer(size, 1, gl.FLOAT, false, 20, 12);
-      gl.vertexAttribPointer(alpha, 1, gl.FLOAT, false, 20, 16);
+      enablePointAttrs();
       if (input.starAlpha > 0) {
         gl.drawArrays(gl.POINTS, 0, Math.floor(starCount * input.starShare));
       }
@@ -394,15 +402,11 @@ export function createRenderer(
             new Float32Array([...input.pin, 11, 1]),
             gl.DYNAMIC_DRAW,
           );
-          for (const attr of [pos, size, alpha])
-            gl.enableVertexAttribArray(attr);
-          gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 20, 0);
-          gl.vertexAttribPointer(size, 1, gl.FLOAT, false, 20, 12);
-          gl.vertexAttribPointer(alpha, 1, gl.FLOAT, false, 20, 16);
+          enablePointAttrs();
           gl.drawArrays(gl.POINTS, 0, 1);
         }
       }
-      for (const attr of [pos, size, alpha]) gl.disableVertexAttribArray(attr);
+      for (const attr of pointAttrs) gl.disableVertexAttribArray(attr);
     },
   };
 }

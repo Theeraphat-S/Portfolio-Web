@@ -1,5 +1,3 @@
-import type { Variants } from "motion/react";
-
 export type ScreenKey = "ncds" | "pinto" | "pos";
 
 export const SCREEN_INDEX_MAP: Record<ScreenKey, number> = {
@@ -10,26 +8,23 @@ export const SCREEN_INDEX_MAP: Record<ScreenKey, number> = {
 
 export const SCREEN_THEME_MAP: Record<
   ScreenKey,
-  { ping: string; dot: string; label: string }
+  { ping: string; dot: string }
 > = {
   ncds: {
     ping: "bg-sky-400",
     dot: "bg-sky-500",
-    label: "NCDs Screener",
   },
   pinto: {
     ping: "bg-amber-400",
     dot: "bg-amber-500",
-    label: "Pinto Logistics",
   },
   pos: {
     ping: "bg-blue-400",
     dot: "bg-blue-500",
-    label: "POS Checkout",
   },
 };
 
-export interface BlueprintData {
+interface BlueprintData {
   cubit: string;
   state: string;
   repository: string;
@@ -63,34 +58,4 @@ export const SCREEN_BLUEPRINT_MAP: Record<ScreenKey, BlueprintData> = {
     frameTime: "0.9 ms",
     layer: "Offline Sync Engine -> Local Storage",
   },
-};
-
-export const screenVariants: Variants = {
-  enter: (dir: number) => ({
-    x: dir > 0 ? 90 : -90,
-    opacity: 0,
-    scale: 0.98,
-  }),
-  center: {
-    zIndex: 1,
-    x: 0,
-    opacity: 1,
-    scale: 1,
-    transition: {
-      x: { type: "spring" as const, stiffness: 320, damping: 30 },
-      opacity: { duration: 0.2 },
-      scale: { duration: 0.2 },
-    },
-  },
-  exit: (dir: number) => ({
-    zIndex: 0,
-    x: dir < 0 ? 90 : -90,
-    opacity: 0,
-    scale: 0.98,
-    transition: {
-      x: { type: "spring" as const, stiffness: 320, damping: 30 },
-      opacity: { duration: 0.2 },
-      scale: { duration: 0.2 },
-    },
-  }),
 };

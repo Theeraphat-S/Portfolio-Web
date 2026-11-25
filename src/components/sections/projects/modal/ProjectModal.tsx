@@ -41,7 +41,6 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           data-lenis-prevent
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-hidden cursor-default"
         >
-          {/* Backdrop */}
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -51,7 +50,6 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             aria-hidden="true"
           />
 
-          {/* Modal Container */}
           <m.div
             ref={modalContainerRef}
             tabIndex={-1}
@@ -70,10 +68,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               {/* Top Decorative Border Highlight */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-signal to-transparent" />
 
-              {/* Modal Header */}
               <ProjectModalHeader project={project} onClose={onClose} />
 
-              {/* Modal Scrollable Content */}
               <div
                 data-lenis-prevent
                 className="flex-1 overflow-y-auto overscroll-contain py-6 space-y-6 pr-1 custom-scrollbar"
@@ -83,7 +79,6 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 <ProjectEngineeringAnalysis project={project} />
               </div>
 
-              {/* Modal Footer Actions */}
               <ProjectModalFooter project={project} onClose={onClose} />
             </div>
           </m.div>

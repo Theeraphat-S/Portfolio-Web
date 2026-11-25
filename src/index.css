@@ -225,16 +225,6 @@
   background-size: 56px 56px;
 }
 
-/* Micro Dot Pattern */
-.dot-matrix-bg {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--color-white) 6%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 32px 32px;
-}
-
 /* High-End Editorial Section Eyebrow */
 .editorial-eyebrow {
   display: inline-flex;
@@ -245,17 +235,6 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--color-primary);
-}
-
-/* Editorial Dividing Rules */
-.editorial-rule {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    var(--color-line) 0%,
-    color-mix(in oklab, var(--color-line) 40%, transparent) 50%,
-    transparent 100%
-  );
 }
 
 /* Content card: hairline on a solid surface. Only controls carry a slab. */
@@ -372,16 +351,8 @@ section[id] {
   transform: scale(1.45);
 }
 
-@media (min-width: 1024px) and (min-height: 860px) {
-  .project-demo-sticky {
-    position: sticky;
-    top: 3rem;
-  }
-}
-
 /* In the components layer so per-button utilities (px-4, h-12) win. */
 @layer components {
-  /* Editorial Button with Magnetic feel */
   .btn-editorial {
     position: relative;
     display: inline-flex;
@@ -390,7 +361,6 @@ section[id] {
     gap: 0.625rem;
     padding: 0.75rem 1.5rem;
     font-size: 0.875rem;
-    font-weight: 500;
     /* Fixed line box so the Thai fallback face cannot grow the button. */
     line-height: 1.25rem;
     font-weight: 600;
@@ -545,17 +515,6 @@ section[id] {
       scale: none;
     }
   }
-}
-
-/* Lighter Lucide strokes for the site chrome. The in-phone app screens
-   keep Lucide's default so they still read like the real apps. Icons of
-   14px and under keep a little more weight so the line stays visible. */
-.lucide:not([data-app-screen] *) {
-  stroke-width: 1.5;
-}
-
-.lucide:is(.w-3, .w-3\.5, .size-3, .size-3\.5):not([data-app-screen] *) {
-  stroke-width: 1.75;
 }
 
 /* One lift for custom pill buttons, matching .btn-editorial: up 1px on

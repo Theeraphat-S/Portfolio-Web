@@ -55,6 +55,9 @@ export const LensStage: React.FC<LensStageProps> = ({
 
   const showLens =
     isHovered && coords !== null && !isTouchDevice && !prefersReducedMotion;
+  const lensClip = coords
+    ? `circle(${radius}px at ${coords.x}px ${coords.y}px)`
+    : "circle(0px at 50% 50%)";
 
   return (
     <div
@@ -73,12 +76,8 @@ export const LensStage: React.FC<LensStageProps> = ({
           className="absolute inset-0 pointer-events-none z-20 transition-opacity duration-300"
           style={{
             opacity: showLens ? 1 : 0,
-            clipPath: coords
-              ? `circle(${radius}px at ${coords.x}px ${coords.y}px)`
-              : "circle(0px at 50% 50%)",
-            WebkitClipPath: coords
-              ? `circle(${radius}px at ${coords.x}px ${coords.y}px)`
-              : "circle(0px at 50% 50%)",
+            clipPath: lensClip,
+            WebkitClipPath: lensClip,
           }}
         >
           {revealContent}

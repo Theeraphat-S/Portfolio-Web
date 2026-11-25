@@ -40,7 +40,6 @@ export const Projects: React.FC = () => {
       {/* Anchor Alias for backwards compatibility */}
       <div id="projects" className="absolute -top-24 pointer-events-none" />
 
-      {/* Section Eyebrow & Headline */}
       <m.div
         initial="hidden"
         whileInView="visible"
@@ -60,8 +59,8 @@ export const Projects: React.FC = () => {
             <BilingualStack
               as="h2"
               className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-tight"
-              th={"3 โปรเจกต์ที่ได้ลงมือพัฒนา"}
-              en={"Three projects I built and worked on"}
+              th="3 โปรเจกต์ที่ได้ลงมือพัฒนา"
+              en="Three projects I built and worked on"
             />
             <ChapterBridge
               bridge={bridgeFor("work")}
@@ -76,7 +75,7 @@ export const Projects: React.FC = () => {
             aria-label={t("ข้ามไปยังโปรเจกต์", "Jump to a project")}
             className="flex flex-wrap items-center gap-2 self-start md:self-auto font-mono text-xs shrink-0"
           >
-            {portfolioData.projects.map((project: ProjectItem) => (
+            {portfolioData.projects.map((project) => (
               <a
                 key={project.id}
                 href={`#case-${project.id}`}
@@ -94,9 +93,8 @@ export const Projects: React.FC = () => {
         </div>
       </m.div>
 
-      {/* Editorial Case Studies Stream */}
       <div className="space-y-12 sm:space-y-24">
-        {portfolioData.projects.map((project: ProjectItem, index: number) => (
+        {portfolioData.projects.map((project, index) => (
           <EditorialCaseStudy
             key={project.id}
             project={project}
@@ -107,7 +105,6 @@ export const Projects: React.FC = () => {
         ))}
       </div>
 
-      {/* Deep Architectural Modal */}
       {modalLoaded && (
         <ChunkBoundary onError={handleModalError}>
           <Suspense fallback={null}>

@@ -12,20 +12,20 @@ export const ProjectModalMetrics: React.FC<ProjectModalMetricsProps> = ({
 }) => {
   const { lang } = useLanguage();
 
-  if (!metrics || metrics.length === 0) return null;
+  if (metrics.length === 0) return null;
 
   return (
     <div className="grid grid-cols-3 gap-3">
-      {metrics.map((m, idx) => (
+      {metrics.map((metric, idx) => (
         <div
           key={idx}
           className="p-3 rounded-lg bg-void border border-line text-center"
         >
           <span className="text-xs text-zinc-400 block mb-0.5 font-medium">
-            {lang === "th" ? m.labelTh : m.labelEn}
+            {lang === "th" ? metric.labelTh : metric.labelEn}
           </span>
           <span className="text-sm sm:text-base font-semibold font-mono text-primary">
-            {getMetricValue(m, lang)}
+            {getMetricValue(metric, lang)}
           </span>
         </div>
       ))}

@@ -27,6 +27,12 @@ export const Hero: React.FC = () => {
   );
   const headlineY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
+  const stackEmphasis = (
+    <strong className="text-white font-medium underline decoration-primary/40 decoration-1 underline-offset-4">
+      Flutter, Dart & BLoC
+    </strong>
+  );
+
   return (
     <section
       id="intro"
@@ -54,13 +60,13 @@ export const Hero: React.FC = () => {
             />
             <h1 className="flex flex-col gap-0.5 min-w-0 leading-snug tracking-tight">
               <span className="text-base sm:text-lg font-semibold text-white">
-                {lang === "th" ? personalData.nameTh : personalData.nameEn}{" "}
+                {t(personalData.nameTh, personalData.nameEn)}{" "}
                 <span className="font-normal text-zinc-400">
                   ({personalData.nickname})
                 </span>
               </span>
               <span className="text-sm font-normal text-zinc-300">
-                {lang === "th" ? personalData.titleTh : personalData.titleEn}{" "}
+                {t(personalData.titleTh, personalData.titleEn)}{" "}
                 <span className="text-zinc-500" aria-hidden="true">
                   ·
                 </span>{" "}
@@ -102,13 +108,13 @@ export const Hero: React.FC = () => {
           >
             <p className="text-[clamp(2.5rem,14cqi,4.85rem)] lg:text-[clamp(1.75rem,9.4cqi,4.85rem)] font-semibold tracking-[-0.035em] leading-[1.2] text-white whitespace-nowrap">
               <m.span variants={FADE_UP} className="block text-white">
-                {lang === "th" ? "สร้างโมบายแอป" : "Building"}
+                {t("สร้างโมบายแอป", "Building")}
               </m.span>
               <m.span variants={FADE_UP} className="block text-white">
-                {lang === "th" ? "ที่ใช้งานได้จริง" : "mobile apps"}
+                {t("ที่ใช้งานได้จริง", "mobile apps")}
               </m.span>
               <m.span variants={FADE_UP} className="block text-primary">
-                {lang === "th" ? "ด้วย Flutter" : "with Flutter"}
+                {t("ด้วย Flutter", "with Flutter")}
               </m.span>
             </p>
           </m.div>
@@ -175,10 +181,7 @@ export const Hero: React.FC = () => {
               className={`col-start-1 row-start-1 text-base sm:text-lg text-zinc-300 font-normal leading-relaxed ${lang === "th" ? "" : "invisible"}`}
             >
               บัณฑิต IT มหาวิทยาลัยแม่โจ้ นักพัฒนาโมบายระดับ Junior ที่ใช้{" "}
-              <strong className="text-white font-medium underline decoration-primary/40 decoration-1 underline-offset-4">
-                Flutter, Dart & BLoC
-              </strong>{" "}
-              เป็นหลัก พัฒนาแอปคัดกรองโรค NCDs เป็นโปรเจกต์จบ
+              {stackEmphasis} เป็นหลัก พัฒนาแอปคัดกรองโรค NCDs เป็นโปรเจกต์จบ
               และได้ร่วมพัฒนาฟีเจอร์บนแอป Pinto และระบบ POS ระหว่างฝึกงาน
             </p>
             <p
@@ -187,13 +190,9 @@ export const Hero: React.FC = () => {
               className={`col-start-1 row-start-1 text-base sm:text-lg text-zinc-300 font-normal leading-relaxed ${lang === "en" ? "" : "invisible"}`}
             >
               Maejo University IT graduate and junior mobile developer working
-              with{" "}
-              <strong className="text-white font-medium underline decoration-primary/40 decoration-1 underline-offset-4">
-                Flutter, Dart & BLoC
-              </strong>
-              . I built an NCDs risk-screening app for my capstone and shipped
-              features to the Pinto app and a retail POS system during my
-              internship.
+              with {stackEmphasis}. I built an NCDs risk-screening app for my
+              capstone and shipped features to the Pinto app and a retail POS
+              system during my internship.
             </p>
           </div>
 

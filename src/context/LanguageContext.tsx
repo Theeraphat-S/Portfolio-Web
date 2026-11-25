@@ -19,15 +19,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.setItem("portfolio_lang", newLang);
   };
 
-  const toggleLang = () => {
-    const nextLang = lang === "th" ? "en" : "th";
-    setLangState(nextLang);
-    localStorage.setItem("portfolio_lang", nextLang);
-  };
+  const toggleLang = () => setLang(lang === "th" ? "en" : "th");
 
-  const t = (thText: string, enText: string) => {
-    return lang === "th" ? thText : enText;
-  };
+  const t = (thText: string, enText: string) =>
+    lang === "th" ? thText : enText;
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, toggleLang, t }}>

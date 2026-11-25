@@ -23,20 +23,25 @@ import { telHref } from "../../../lib/utils";
 // label and value together are the link's accessible name.
 const CONTACT_TILE =
   "group block min-h-11 p-3.5 rounded-lg bg-surface border-[1.5px] border-edge shadow-hard-sm hover:border-signal btn-lift space-y-1 transition";
-const TILE_LABEL = "flex items-center gap-1.5 text-xs font-mono text-zinc-400 ";
+const TILE_LABEL = "flex items-center gap-1.5 text-xs font-mono text-zinc-400";
 const TILE_VALUE =
   "flex items-center gap-1 text-sm font-mono font-semibold text-zinc-200 group-hover:text-signal transition-colors";
 const TILE_ARROW =
   "w-3 h-3 text-zinc-400 group-hover:text-signal transition-colors";
 
 type Field = "name" | "message";
+type FieldErrors = Partial<Record<Field, true>>;
+
+// Form order: the first invalid field in this list takes focus on submit.
+const FIELDS: Field[] = ["name", "message"];
 
 const LIMITS: Record<Field, number> = { name: 100, message: 1500 };
 
 const findErrors = (data: Record<Field, string>) => {
-  const errors: Partial<Record<Field, true>> = {};
-  if (!data.name.trim()) errors.name = true;
-  if (!data.message.trim()) errors.message = true;
+  const errors: FieldErrors = {};
+  for (const field of FIELDS) {
+    if (!data[field].trim()) errors[field] = true;
+  }
   return errors;
 };
 
@@ -60,15 +65,15 @@ const inputClass = (invalid: boolean) =>
   } shadow-[inset_2px_2px_0_var(--color-slab)] text-base sm:text-sm text-white placeholder-zinc-400 transition-colors`;
 
 export const ContactSection: React.FC = () => {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const { personal } = portfolioData;
   const [copied, setCopied] = useState(false);
   const [draftOpened, setDraftOpened] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<Field, string>>({
     name: "",
     message: "",
   });
-  const [errors, setErrors] = useState<Partial<Record<Field, true>>>({});
+  const [errors, setErrors] = useState<FieldErrors>({});
   const copyTimerRef = useRef<number | null>(null);
 
   const updateField = (field: Field, value: string) => {
@@ -118,9 +123,7 @@ export const ContactSection: React.FC = () => {
     // Render the error text before moving focus, so the field is announced
     // together with the message its aria-describedby now points at.
     flushSync(() => setErrors(found));
-    const firstInvalid = (["name", "message"] as Field[]).find(
-      (field) => found[field],
-    );
+    const firstInvalid = FIELDS.find((field) => found[field]);
     if (firstInvalid) {
       document.getElementById(`contact-${firstInvalid}`)?.focus();
       return;
@@ -166,10 +169,11 @@ export const ContactSection: React.FC = () => {
           {/* Availability Status Badge */}
           <div className="badge-live px-3 py-1 min-h-[1.75rem]">
             <span className="w-1.5 h-1.5 rounded-full bg-live" />
-            <span className="">
-              {lang === "th"
-                ? "เปิดรับตำแหน่ง Junior Mobile"
-                : "Open for junior mobile roles"}
+            <span>
+              {t(
+                "เปิดรับตำแหน่ง Junior Mobile",
+                "Open for junior mobile roles",
+              )}
             </span>
           </div>
 
@@ -177,13 +181,13 @@ export const ContactSection: React.FC = () => {
           <div className="space-y-1">
             <h2 className="text-4xl sm:text-6xl xl:text-7xl font-semibold tracking-tight leading-[1.2] text-white min-h-[3.6em] flex flex-col justify-end">
               <span className="block text-white">
-                {lang === "th" ? "กำลังมองหา" : "Looking for"}
+                {t("กำลังมองหา", "Looking for")}
               </span>{" "}
               <span className="block text-white">
-                {lang === "th" ? "ตำแหน่ง Junior" : "a junior"}
+                {t("ตำแหน่ง Junior", "a junior")}
               </span>{" "}
               <span className="block text-primary">
-                {lang === "th" ? "Flutter dev" : "Flutter role"}
+                {t("Flutter dev", "Flutter role")}
               </span>
             </h2>
           </div>
@@ -320,17 +324,13 @@ export const ContactSection: React.FC = () => {
                 <BilingualStack
                   as="h3"
                   className="text-lg sm:text-xl font-semibold text-white tracking-tight"
-                  th={"เขียนอีเมลถึงผม"}
-                  en={"Write an email"}
+                  th="เขียนอีเมลถึงผม"
+                  en="Write an email"
                 />
                 <BilingualStack
                   className="text-xs text-zinc-400"
-                  th={
-                    "แบบฟอร์มนี้จะเปิดร่างในแอปอีเมลของคุณ กรุณากดส่งจากแอปนั้น"
-                  }
-                  en={
-                    "This opens a draft in your email app. Send it there to complete your inquiry."
-                  }
+                  th="แบบฟอร์มนี้จะเปิดร่างในแอปอีเมลของคุณ กรุณากดส่งจากแอปนั้น"
+                  en="This opens a draft in your email app. Send it there to complete your inquiry."
                 />
               </div>
 
@@ -340,7 +340,7 @@ export const ContactSection: React.FC = () => {
                     htmlFor="contact-name"
                     className="text-xs font-mono text-zinc-400 block"
                   >
-                    {lang === "th" ? "ชื่อ / บริษัท" : "Name / Company"}
+                    {t("ชื่อ / บริษัท", "Name / Company")}
                   </label>
                   <input
                     id="contact-name"
@@ -354,11 +354,10 @@ export const ContactSection: React.FC = () => {
                     }
                     value={formData.name}
                     onChange={(e) => updateField("name", e.target.value)}
-                    placeholder={
-                      lang === "th"
-                        ? "เช่น สมชาย, บริษัท เอบีซี จำกัด"
-                        : "e.g. Jane Lee, Acme Studio"
-                    }
+                    placeholder={t(
+                      "เช่น สมชาย, บริษัท เอบีซี จำกัด",
+                      "e.g. Jane Lee, Acme Studio",
+                    )}
                     className={inputClass(!!errors.name)}
                   />
                   {errors.name && (
@@ -376,7 +375,7 @@ export const ContactSection: React.FC = () => {
                     htmlFor="contact-message"
                     className="text-xs font-mono text-zinc-400 block"
                   >
-                    {lang === "th" ? "ข้อความ" : "Message"}
+                    {t("ข้อความ", "Message")}
                   </label>
                   <textarea
                     id="contact-message"
@@ -389,11 +388,10 @@ export const ContactSection: React.FC = () => {
                     }`}
                     value={formData.message}
                     onChange={(e) => updateField("message", e.target.value)}
-                    placeholder={
-                      lang === "th"
-                        ? "ตำแหน่งงาน ทีม หรือโปรเจกต์ที่อยากคุยด้วย"
-                        : "The role, team, or project you have in mind"
-                    }
+                    placeholder={t(
+                      "ตำแหน่งงาน ทีม หรือโปรเจกต์ที่อยากคุยด้วย",
+                      "The role, team, or project you have in mind",
+                    )}
                     className={`${inputClass(!!errors.message)} resize-none`}
                   />
                   <div className="flex items-start justify-between gap-3">
@@ -428,14 +426,13 @@ export const ContactSection: React.FC = () => {
                     className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-center space-y-2"
                   >
                     <span className="text-xs font-mono font-semibold text-primary block">
-                      {lang === "th"
-                        ? "พร้อมเปิดร่างอีเมล"
-                        : "Email draft requested"}
+                      {t("พร้อมเปิดร่างอีเมล", "Email draft requested")}
                     </span>
                     <span className="text-xs text-zinc-300 block">
-                      {lang === "th"
-                        ? "หากแอปอีเมลเปิดขึ้น กรุณากดส่งจากแอปนั้น หากไม่เปิด ให้คัดลอกที่อยู่อีเมลบนหน้านี้ไปเขียนข้อความเอง"
-                        : "If your email app opened, send the draft there. If it did not, copy my email address and compose your message manually."}
+                      {t(
+                        "หากแอปอีเมลเปิดขึ้น กรุณากดส่งจากแอปนั้น หากไม่เปิด ให้คัดลอกที่อยู่อีเมลบนหน้านี้ไปเขียนข้อความเอง",
+                        "If your email app opened, send the draft there. If it did not, copy my email address and compose your message manually.",
+                      )}
                     </span>
                     <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                       <button
@@ -449,12 +446,10 @@ export const ContactSection: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setDraftOpened(false);
-                        }}
+                        onClick={() => setDraftOpened(false)}
                         className="text-xs font-mono text-primary hover:underline cursor-pointer"
                       >
-                        {lang === "th" ? "แก้ไขข้อความ" : "Edit message"}
+                        {t("แก้ไขข้อความ", "Edit message")}
                       </button>
                     </div>
                   </div>
@@ -464,11 +459,7 @@ export const ContactSection: React.FC = () => {
                     data-cursor-text="DISPATCH"
                     className="btn-editorial btn-editorial-primary w-full min-h-11 px-12 cursor-pointer"
                   >
-                    <span>
-                      {lang === "th"
-                        ? "เปิดร่างในแอปอีเมล"
-                        : "Open email draft"}
-                    </span>
+                    <span>{t("เปิดร่างในแอปอีเมล", "Open email draft")}</span>
                     <span
                       aria-hidden="true"
                       className="cta-icon absolute right-2 inset-y-0 my-auto bg-void/15"

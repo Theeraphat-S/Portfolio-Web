@@ -70,6 +70,14 @@ const MENU_VISUAL: Record<
   },
 };
 
+// Cross-fade between the three tab panels.
+const PANEL_FADE = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: EXIT_FADE,
+  transition: TRANSITION_BASE,
+};
+
 const { menu } = pintoDemo;
 const menuPrice = new Map(menu.items.map((item) => [item.id, item.price]));
 const cartSummary = (cart: Record<string, number>) =>
@@ -166,13 +174,13 @@ export const PintoScreen: React.FC<PintoScreenProps> = ({
     );
   };
 
-  const triggerStreakClaim = (e?: React.MouseEvent) => {
+  const triggerStreakClaim = (e: React.MouseEvent) => {
     if (isStreaked) return;
     const newCount = streakCount + 1;
     setIsStreaked(true);
 
-    const x = e ? e.clientX / window.innerWidth : 0.5;
-    const y = e ? e.clientY / window.innerHeight : 0.5;
+    const x = e.clientX / window.innerWidth;
+    const y = e.clientY / window.innerHeight;
 
     // Loaded on the first claim, not with the page.
     void import("canvas-confetti")
@@ -289,10 +297,7 @@ export const PintoScreen: React.FC<PintoScreenProps> = ({
           {currentState === "webview" && (
             <m.div
               key="webview"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={EXIT_FADE}
-              transition={TRANSITION_BASE}
+              {...PANEL_FADE}
               className="min-h-full bg-white px-4 pb-3 pt-3"
             >
               {/* Web content inside the WebView: the store's existing menu */}
@@ -347,14 +352,7 @@ export const PintoScreen: React.FC<PintoScreenProps> = ({
           )}
 
           {currentState === "streak" && (
-            <m.div
-              key="streak"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={EXIT_FADE}
-              transition={TRANSITION_BASE}
-              className="space-y-3 p-3"
-            >
+            <m.div key="streak" {...PANEL_FADE} className="space-y-3 p-3">
               <div className="rounded-3xl bg-gradient-to-b from-pinto-green-50 to-white p-4 text-center shadow-app-card">
                 <span
                   className="mx-auto grid h-14 w-14 place-items-center rounded-full"
@@ -452,14 +450,7 @@ export const PintoScreen: React.FC<PintoScreenProps> = ({
           )}
 
           {currentState === "profile" && (
-            <m.div
-              key="profile"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={EXIT_FADE}
-              transition={TRANSITION_BASE}
-              className="space-y-3 p-3"
-            >
+            <m.div key="profile" {...PANEL_FADE} className="space-y-3 p-3">
               <div className="rounded-3xl bg-white p-4 shadow-app-card">
                 <div className="flex items-center gap-3">
                   <span
@@ -661,5 +652,3 @@ const weekdayLabels = (t: (th: string, en: string) => string) => [
   t("ส", "S"),
   t("อา", "S"),
 ];
-
-export default PintoScreen;

@@ -9,14 +9,7 @@ interface BlueprintScreenProps {
 export const BlueprintScreen: React.FC<BlueprintScreenProps> = ({
   activeScreen,
 }) => {
-  const details = SCREEN_BLUEPRINT_MAP[activeScreen] ?? {
-    cubit: "AppLifecycleCubit",
-    state: "RunningState",
-    repository: "CoreRepository",
-    engineFps: "120.0 FPS",
-    frameTime: "1.0 ms",
-    layer: "Flutter Engine",
-  };
+  const details = SCREEN_BLUEPRINT_MAP[activeScreen];
 
   return (
     <div className="w-full h-full bg-zinc-950/98 text-cyan-400 p-5 flex flex-col justify-between font-mono select-none relative overflow-hidden border border-cyan-500/30">
