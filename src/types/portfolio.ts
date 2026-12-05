@@ -51,6 +51,8 @@ export interface ProjectItem {
   origin?: "capstone" | "internship";
   proofTh?: string;
   proofEn?: string;
+  /** The BLoC event and the state it resolves to, shown in the hero ledger. */
+  heroTransition?: { event: string; state: string };
 }
 
 export type ExperienceType = "internship" | "academic" | "speaker" | "ta";

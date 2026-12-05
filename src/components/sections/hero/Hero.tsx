@@ -1,11 +1,10 @@
 import React, { useRef } from "react";
 import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { FADE_UP, STAGGER } from "../../../lib/motion";
 import { ArrowUpRight, FileText, ArrowDown, MapPin } from "../../icons/Icons";
 import { useLanguage } from "../../../context/LanguageContext";
 import { CHAPTER_OFFSET, scrollToElement } from "../../../lib/lenis";
-import { personalData, portfolioData } from "../../../data";
-import { BilingualStack } from "../../BilingualStack";
+import { personalData } from "../../../data";
+import { TransitionLedger } from "./TransitionLedger";
 import { telHref } from "../../../lib/utils";
 
 export const Hero: React.FC = () => {
@@ -16,7 +15,6 @@ export const Hero: React.FC = () => {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const cardParallax = useTransform(scrollYProgress, [0, 1], [0, 28]);
   // Hand-off to the next chapter: the display headline lifts and dims as
   // the hero scrolls out. Name, contacts and CTAs stay fully opaque.
   // The function form keeps opacity on the JS path: Motion's ScrollTimeline
@@ -39,17 +37,9 @@ export const Hero: React.FC = () => {
       ref={heroRef}
       className="relative pt-4 sm:pt-6 pb-12 sm:pb-16 border-b border-line"
     >
-      <m.div
-        variants={STAGGER}
-        initial="hidden"
-        animate="visible"
-        className="space-y-6 sm:space-y-8"
-      >
+      <div className="space-y-6 sm:space-y-8">
         {/* Identity & Status Row: who this is and what role, before anything else */}
-        <m.div
-          variants={FADE_UP}
-          className="flex flex-wrap items-center justify-between gap-3"
-        >
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/profile.jpg"
@@ -66,10 +56,7 @@ export const Hero: React.FC = () => {
                 </span>
               </span>
               <span className="text-sm font-normal text-zinc-300">
-                {t(personalData.titleTh, personalData.titleEn)}{" "}
-                <span className="text-zinc-500" aria-hidden="true">
-                  ·
-                </span>{" "}
+                {t(personalData.titleTh, personalData.titleEn)},{" "}
                 {personalData.specialty}
               </span>
             </h1>
@@ -91,94 +78,38 @@ export const Hero: React.FC = () => {
               <span>{t("เปิดรับตำแหน่งงาน", "Open for roles")}</span>
             </span>
           </div>
-        </m.div>
+        </div>
 
-        {/* Monumental Editorial Display Headline + Specs Card */}
+        {/* Display headline with the bio beside it. Each line is nowrap and
+            sized to its container (14cqi below lg, 9.4cqi beside the bio), so
+            EN and TH always set as exactly three lines and the toggle never
+            shifts layout. One colour: the accent belongs to resolved states. */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
-          {/* Each line is nowrap and sized to its container (14cqi below lg, where
-              the card stacks and the lines have room; 9.4cqi beside it), so EN and TH
-              always set as exactly three lines and the toggle never shifts layout. */}
           <m.div
             style={
               shouldReduceMotion
                 ? undefined
                 : { opacity: headlineOpacity, y: headlineY }
             }
-            className="lg:col-span-8 @container flex flex-col justify-end"
+            className="lg:col-span-8 @container"
           >
             <p className="text-[clamp(2.5rem,14cqi,4.85rem)] lg:text-[clamp(1.75rem,9.4cqi,4.85rem)] font-semibold tracking-[-0.035em] leading-[1.2] text-white whitespace-nowrap">
-              <m.span variants={FADE_UP} className="block text-white">
-                {t("สร้างโมบายแอป", "Building")}
-              </m.span>
-              <m.span variants={FADE_UP} className="block text-white">
+              <span className="block">{t("สร้างโมบายแอป", "Building")}</span>
+              <span className="block">
                 {t("ที่ใช้งานได้จริง", "mobile apps")}
-              </m.span>
-              <m.span variants={FADE_UP} className="block text-primary">
-                {t("ด้วย Flutter", "with Flutter")}
-              </m.span>
+              </span>
+              <span className="block">{t("ด้วย Flutter", "with Flutter")}</span>
             </p>
           </m.div>
 
-          {/* One verified outcome per project, so a recruiter
-              sees proof in the first viewport instead of a spec list. */}
-          <m.div
-            variants={FADE_UP}
-            style={{ y: shouldReduceMotion ? 0 : cardParallax }}
-            className="lg:col-span-4 flex flex-col justify-end"
-          >
-            <div className="bezel backdrop-blur-[20px]">
-              <div className="bezel-core p-2.5 sm:p-3.5 bg-surface/80 border border-line">
-                <BilingualStack
-                  as="span"
-                  className="block font-mono text-xs text-zinc-400"
-                  th="ผลงานที่ทำ"
-                  en="What I built"
-                />
-                <ul className="mt-3 divide-y divide-line">
-                  {portfolioData.projects.map((project) => (
-                    <li
-                      key={project.id}
-                      className="py-2.5 first:pt-0 last:pb-0"
-                    >
-                      <a
-                        href={`#case-${project.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          scrollToElement(`case-${project.id}`, CHAPTER_OFFSET);
-                        }}
-                        className="group block rounded"
-                      >
-                        <span className="block font-mono text-xs font-semibold text-white group-hover:text-signal transition-colors">
-                          {project.shortName ?? project.titleEn}
-                        </span>
-                        <BilingualStack
-                          as="span"
-                          className="mt-0.5 block text-sm leading-snug text-zinc-300"
-                          th={project.proofTh ?? project.descriptionTh}
-                          en={project.proofEn ?? project.descriptionEn}
-                        />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </m.div>
-        </div>
-
-        {/* Narrative & Action CTAs - Placed above the fold */}
-        <m.div
-          variants={FADE_UP}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-1"
-        >
           {/* Both languages occupy the same grid cell; the inactive one is
               invisible, so the block always takes the taller height and the
               language toggle cannot shift the CTAs below. */}
-          <div className="lg:col-span-7 grid">
+          <div className="lg:col-span-4 grid lg:pb-2">
             <p
               lang="th"
               aria-hidden={lang !== "th"}
-              className={`col-start-1 row-start-1 text-base sm:text-lg text-zinc-300 font-normal leading-relaxed ${lang === "th" ? "" : "invisible"}`}
+              className={`col-start-1 row-start-1 text-base text-zinc-300 font-normal leading-relaxed ${lang === "th" ? "" : "invisible"}`}
             >
               บัณฑิต IT มหาวิทยาลัยแม่โจ้ นักพัฒนาโมบายระดับ Junior ที่ใช้{" "}
               {stackEmphasis} เป็นหลัก พัฒนาแอปคัดกรองโรค NCDs เป็นโปรเจกต์จบ
@@ -187,7 +118,7 @@ export const Hero: React.FC = () => {
             <p
               lang="en"
               aria-hidden={lang !== "en"}
-              className={`col-start-1 row-start-1 text-base sm:text-lg text-zinc-300 font-normal leading-relaxed ${lang === "en" ? "" : "invisible"}`}
+              className={`col-start-1 row-start-1 text-base text-zinc-300 font-normal leading-relaxed ${lang === "en" ? "" : "invisible"}`}
             >
               Maejo University IT graduate and junior mobile developer working
               with {stackEmphasis}. I built an NCDs risk-screening app for my
@@ -195,9 +126,35 @@ export const Hero: React.FC = () => {
               system during my internship.
             </p>
           </div>
+        </div>
+
+        {/* Proof: each project as the BLoC transition at its core */}
+        <TransitionLedger />
+
+        {/* Where and how to reach, beside the actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <p className="flex items-start gap-2 text-xs sm:text-sm text-zinc-400 min-h-[1.5rem] lg:col-span-5">
+            {/* The pin stays on the first line; text and phone wrap together
+                beside it, so the phone lines up under the text. */}
+            <MapPin
+              className="w-3.5 h-3.5 shrink-0 mt-[0.2em] sm:mt-[0.25em]"
+              aria-hidden="true"
+            />
+            <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+              <span>
+                {t(personalData.heroLocationTh, personalData.heroLocationEn)}
+              </span>
+              <a
+                href={telHref(personalData.phone)}
+                className="inline-flex items-center min-h-11 -my-3.5 sm:min-h-0 sm:my-0 hover:text-signal underline-offset-4 hover:underline transition-colors"
+              >
+                {personalData.phone}
+              </a>
+            </span>
+          </p>
 
           {/* Fixed button widths: the row wraps identically in TH and EN. */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center lg:justify-end">
+          <div className="lg:col-span-7 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center lg:justify-end">
             <a
               href="#work"
               onClick={(e) => {
@@ -241,32 +198,8 @@ export const Hero: React.FC = () => {
               {t("ติดต่อทางอีเมล", "Email me")}
             </a>
           </div>
-        </m.div>
-
-        {/* Location & Modality Notice */}
-        <m.p
-          variants={FADE_UP}
-          className="flex items-start gap-2 text-xs sm:text-sm text-zinc-400 pt-1 min-h-[1.5rem]"
-        >
-          {/* The pin stays on the first line; text and phone wrap together
-              beside it, so the phone lines up under the text. */}
-          <MapPin
-            className="w-3.5 h-3.5 shrink-0 mt-[0.2em] sm:mt-[0.25em]"
-            aria-hidden="true"
-          />
-          <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
-            <span>
-              {t(personalData.heroLocationTh, personalData.heroLocationEn)}
-            </span>
-            <a
-              href={telHref(personalData.phone)}
-              className="inline-flex items-center min-h-11 -my-3.5 sm:min-h-0 sm:my-0 hover:text-signal underline-offset-4 hover:underline transition-colors"
-            >
-              {personalData.phone}
-            </a>
-          </span>
-        </m.p>
-      </m.div>
+        </div>
+      </div>
     </section>
   );
 };
